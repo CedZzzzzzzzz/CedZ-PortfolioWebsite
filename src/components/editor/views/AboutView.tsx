@@ -1,69 +1,44 @@
+import { useMemo } from 'react'
 import { about } from '../../../content/about'
+import { profile } from '../../../content/profile'
 import { useNavigation } from '../../../hooks/useNavigation'
-import { DecryptedText } from '../../ui/DecryptedText'
-
-const highlights = [
-  ['01', 'current focus', about.focus],
-  ['02', 'what I enjoy', about.enjoy],
-  ['03', 'goal', about.goal],
-] as const
+import { useElapsed } from '../../../hooks/useElapsed'
+import {
+  buildAboutSession,
+  sessionAt,
+  sessionLength,
+  sessionTiming,
+} from '../../../lib/about/aboutSession'
+import { useMotionEnabled } from '../../motion/useMotionEnabled'
+import { AboutSession } from './about/AboutSession'
+import { LogoModel } from './about/LogoModel'
+import './about/about.css'
 
 export function AboutView() {
   const { openFile } = useNavigation()
+  const animate = useMotionEnabled()
+  const steps = useMemo(() => buildAboutSession(about, profile), [])
+  const elapsed = useElapsed(sessionLength(steps, sessionTiming), animate)
+  const frame = sessionAt(steps, sessionTiming, elapsed)
 
   return (
-    <article className="content-view about-terminal">
-      <header className="about-terminal-header">
-        <h3>
-          <DecryptedText text="# who_am_i" />
-        </h3>
-        <span>~/cedz-portfolio/about.md</span>
-      </header>
-
-      <section className="about-terminal-intro-block">
-        <p className="about-terminal-label">profile</p>
-        <p className="about-terminal-intro">{about.intro}</p>
-      </section>
-
-      <div className="about-terminal-facts" aria-label="About highlights">
-        {highlights.map(([number, label, value]) => (
-          <section className="about-terminal-fact" key={number}>
-            <p className="about-terminal-label">
-              <span>{number}</span> {label}
-            </p>
-            <p>{value}</p>
-          </section>
-        ))}
-      </div>
-
-      <section className="about-terminal-project">
-        <div>
-          <p className="about-terminal-label">featured project</p>
-          <a
-            className="about-terminal-project-name"
-            href={about.featuredProjectUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {about.featuredProjectName}
-          </a>
+    <article className="about-view">
+      <div className="about-layout">
+        <div className="about-stage">
+          <div className="about-stage-dots" />
+          <div className="about-stage-floor">
+            <div />
+          </div>
+          <LogoModel animate={animate} />
         </div>
-        <p>{about.featuredProject}</p>
-      </section>
-
-      <nav className="about-terminal-shortcuts" aria-label="Explore portfolio">
-        <span className="about-terminal-command">$ open</span>
-        {['projects', 'experience', 'skills', 'resume', 'contact'].map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="about-terminal-link"
-            onClick={() => openFile(id)}
-          >
-            {id}
-          </button>
-        ))}
-      </nav>
+        <section
+          className="about-transcript"
+          aria-label="About me"
+          aria-busy={!frame.done}
+        >
+          <AboutSession frame={frame} onOpen={openFile} />
+        </section>
+      </div>
     </article>
   )
 }
