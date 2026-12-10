@@ -120,7 +120,11 @@ export function useModelViewer(options: ModelViewerOptions): ModelViewer {
       lastProject.current === projectId && motion.current !== null
     mesh.current = built
     renderer.setMesh(built)
-    if (!keepCamera) motion.current = createMotion(view, built.center)
+    if (!keepCamera) {
+      // A new model opens fully exploded and assembles itself.
+      motion.current = createMotion(view, built.center, 1)
+      motion.current.explodeGoal = latest.current.options.explode
+    }
     lastProject.current = projectId
     setTriangles(renderer.triangleCount)
     dirty.current = true

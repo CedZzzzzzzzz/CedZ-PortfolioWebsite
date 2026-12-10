@@ -95,3 +95,36 @@ describe('remaining commands', () => {
     ])
   })
 })
+
+describe('run', () => {
+  it('opens a project model tab', () => {
+    const result = commandRegistry.execute('run ecobench', context)
+    expect(result).toMatchObject({
+      effects: [{ kind: 'open', fileId: 'model-ecobench' }],
+    })
+  })
+
+  it('accepts the .3d file name', () => {
+    expect(commandRegistry.execute('run ecobench.3d', context)).toMatchObject({
+      effects: [{ kind: 'open', fileId: 'model-ecobench' }],
+    })
+  })
+
+  it('lists runnable projects for an unknown name', () => {
+    const result = commandRegistry.execute('run nope', context)
+    expect(result).not.toHaveProperty('effects')
+    if (result instanceof Promise) throw new Error('run must be synchronous')
+    expect(result.lines[0][0].tone).toBe('error')
+    expect(result.lines[0].some((s) => s.command === 'run ecobench')).toBe(true)
+  })
+
+  it('projects links every project to its model', () => {
+    const result = commandRegistry.execute('projects', context)
+    if (result instanceof Promise)
+      throw new Error('projects must be synchronous')
+    const runs = result.lines
+      .flat()
+      .filter((s) => s.command?.startsWith('run '))
+    expect(runs).toHaveLength(commandContent.projects.length)
+  })
+})
