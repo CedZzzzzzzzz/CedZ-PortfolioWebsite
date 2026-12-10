@@ -15,14 +15,15 @@ export function partTransform(
   explode: number,
 ): PartTransform {
   if (part.kit) {
-    const { base, fromScale, toScale, raise, subLift } = part.kit
+    const { base, fromScale, toScale, raise, subLift, spread } = part.kit
     const scale = fromScale + (toScale - fromScale) * explode
+    const along = subLift * scale * explode
     return {
       scale,
       offset: [
         base[0],
-        base[1] + raise * explode + subLift * scale * explode,
-        base[2],
+        base[1] + raise * explode + (spread === 1 ? along : 0),
+        base[2] + (spread === 2 ? along : 0),
       ],
     }
   }

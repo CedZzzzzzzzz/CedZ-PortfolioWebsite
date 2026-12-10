@@ -136,6 +136,7 @@ export function buildEcobench(m: Materials): ModelMesh {
         toScale: 0.17,
         raise: 14,
         subLift: part.lift,
+        spread: 1,
       },
     })
   }

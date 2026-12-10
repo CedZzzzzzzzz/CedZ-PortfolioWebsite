@@ -95,11 +95,16 @@ describe('project models', () => {
     })
   }
 
-  it('marks the ESP32 parts inside the bench as a kit', () => {
-    const bench = modelBuilders.ecobench(createMaterials(DARK))
-    const kit = bench.parts.filter((p) => p.kit)
-    expect(kit.map((p) => p.id).sort()).toEqual(
-      projectModels[0].kit?.partIds.slice().sort(),
-    )
-  })
+  it.each(['ecobench', 'quantis-f1'])(
+    'marks the embedded parts of %s as its kit',
+    (projectId) => {
+      const mesh = modelBuilders[projectId](createMaterials(DARK))
+      const kit = mesh.parts.filter((p) => p.kit)
+      const model = projectModels.find((p) => p.projectId === projectId)
+      expect(kit.length).toBeGreaterThan(0)
+      expect(kit.map((p) => p.id).sort()).toEqual(
+        model?.kit?.partIds.slice().sort(),
+      )
+    },
+  )
 })

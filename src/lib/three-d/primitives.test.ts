@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Geometry, Rgba } from '../../types/model'
 import { createGeometry } from './geometry'
-import { box, cylinder, extrude, lathe, panel } from './primitives'
+import { bar, box, cylinder, extrude, lathe, loft, panel } from './primitives'
 
 const RED: Rgba = [1, 0, 0, 0.5]
 const vertexCount = (g: Geometry) => g.positions.length / 3
@@ -92,5 +92,50 @@ describe('extrude and panel', () => {
     const zs = g.positions.filter((_, i) => i % 3 === 2)
     expect(Math.min(...zs)).toBeCloseTo(2.75)
     expect(Math.max(...zs)).toBeCloseTo(3.25)
+  })
+})
+
+describe('loft', () => {
+  const stations = [
+    { x: 0, w: 2, h: 2, y: 0 },
+    { x: 4, w: 4, h: 2, y: 1 },
+    { x: 8, w: 2, h: 1, y: 1 },
+  ]
+
+  it('skins every gap between sections and caps both ends', () => {
+    const g = createGeometry()
+    loft(g, stations, RED)
+    // 28 quads per gap (6 vertices each) plus a 28-triangle fan per cap.
+    expect(vertexCount(g)).toBe(2 * 28 * 6 + 2 * 28 * 3)
+    expectUnitNormals(g)
+  })
+
+  it('stays inside each section and moves sideways with z', () => {
+    const g = createGeometry()
+    loft(g, stations, RED, { z: 10 })
+    const zs = g.positions.filter((_, i) => i % 3 === 2)
+    expect(Math.max(...zs)).toBeCloseTo(12)
+    expect(Math.min(...zs)).toBeCloseTo(8)
+    const ys = g.positions.filter((_, i) => i % 3 === 1)
+    expect(Math.min(...ys)).toBeCloseTo(0)
+    expect(Math.max(...ys)).toBeCloseTo(3)
+  })
+})
+
+describe('bar', () => {
+  it('wraps a slanted segment in a tube of the given radius', () => {
+    const g = createGeometry()
+    bar(g, [0, 0, 0], [3, 4, 0], 0.5, RED)
+    expect(vertexCount(g)).toBe(8 * 6)
+    expect(g.lines.length / 6).toBe(1)
+    expectUnitNormals(g)
+    // Every vertex sits 0.5 from the axis through the two end points.
+    for (let i = 0; i < g.positions.length; i += 3) {
+      const [x, y, z] = g.positions.slice(i, i + 3)
+      const along = (x * 3 + y * 4) / 5
+      expect(
+        Math.hypot(x - (along * 3) / 5, y - (along * 4) / 5, z),
+      ).toBeCloseTo(0.5)
+    }
   })
 })

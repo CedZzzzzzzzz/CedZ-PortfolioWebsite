@@ -58,7 +58,7 @@ export function PartsPanel({
           <span>parts</span>
           <span className="model-count">{model.parts.length}</span>
         </div>
-        {many ? (
+        {many && (
           <>
             <label className="visually-hidden" htmlFor="model-part-filter">
               Filter parts
@@ -73,8 +73,6 @@ export function PartsPanel({
               onChange={(event) => onQuery(event.target.value)}
             />
           </>
-        ) : (
-          <p className="model-hint">hover the model or pick a part</p>
         )}
       </div>
       {groups.map((group) => (

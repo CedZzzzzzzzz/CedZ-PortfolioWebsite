@@ -30,6 +30,7 @@ describe('partTransform', () => {
       toScale: 0.17,
       raise: 14,
       subLift: 6,
+      spread: 1 as const,
     }
     const shut = partTransform(part(0, { kit }), 1, 0)
     expect(shut.scale).toBeCloseTo(0.03)
@@ -38,6 +39,18 @@ describe('partTransform', () => {
     expect(open.scale).toBeCloseTo(0.17)
     expect(open.offset[1]).toBeCloseTo(9 + 14 + 6 * 0.17)
     expect(transformPoint([1, 1, 1], open)[0]).toBeCloseTo(10.17)
+  })
+
+  it('spreads a kit along z when asked, still raising it', () => {
+    const kit = {
+      base: [0, 5, 2] as const,
+      fromScale: 1,
+      toScale: 2,
+      raise: 10,
+      subLift: -3,
+      spread: 2 as const,
+    }
+    expect(partTransform(part(0, { kit }), 1, 1).offset).toEqual([0, 15, -4])
   })
 })
 
@@ -54,6 +67,7 @@ describe('floorAt', () => {
             toScale: 1,
             raise: 0,
             subLift: 0,
+            spread: 1,
           },
         }),
       ],

@@ -395,3 +395,136 @@ export function sheetPanel(
     edges: false,
   })
 }
+
+/** One cross-section of a loft: full width (z) and height (y), standing on `y`. */
+export interface LoftStation {
+  x: number
+  w: number
+  h: number
+  y: number
+}
+
+const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+]
+const normalize = (a: Vec3): Vec3 => {
+  const length = Math.hypot(a[0], a[1], a[2]) || 1
+  return [a[0] / length, a[1] / length, a[2] / length]
+}
+
+const LOFT_SEGMENTS = 28
+
+/**
+ * Skins squarish cross-sections along x into one smooth, capped body (a car
+ * nose, a sidepod). `z` shifts it sideways; a higher `power` squares it off.
+ */
+export function loft(
+  g: Geometry,
+  stations: readonly LoftStation[],
+  color: Rgba,
+  options: { z?: number; power?: number } = {},
+): void {
+  const z0 = options.z ?? 0
+  const power = options.power ?? 3.2
+  const N = LOFT_SEGMENTS
+  const rings = stations.map((s) =>
+    Array.from({ length: N }, (_, i): Vec3 => {
+      const t = (i / N) * Math.PI * 2
+      // Superellipse: flat sides with rounded corners.
+      const c = Math.cos(t)
+      const sn = Math.sin(t)
+      return [
+        s.x,
+        s.y + s.h / 2 + Math.sign(sn) * Math.abs(sn) ** (2 / power) * (s.h / 2),
+        z0 + Math.sign(c) * Math.abs(c) ** (2 / power) * (s.w / 2),
+      ]
+    }),
+  )
+  const last = rings.length - 1
+  const normalAt = (j: number, i: number): Vec3 =>
+    normalize(
+      cross(
+        sub(rings[j][(i + 1) % N], rings[j][(i + N - 1) % N]),
+        sub(rings[Math.min(j + 1, last)][i], rings[Math.max(j - 1, 0)][i]),
+      ),
+    )
+  for (let j = 0; j < last; j++) {
+    for (let i = 0; i < N; i++) {
+      const k = (i + 1) % N
+      const quad: [number, number][] = [
+        [j, i],
+        [j + 1, k],
+        [j, k],
+        [j, i],
+        [j + 1, i],
+        [j + 1, k],
+      ]
+      for (const [r, p] of quad)
+        pushVertex(g, rings[r][p], normalAt(r, p), color)
+    }
+  }
+  for (const [j, dir] of [
+    [0, 1],
+    [last, -1],
+  ] as const) {
+    const s = stations[j]
+    const mid: Vec3 = [s.x, s.y + s.h / 2, z0]
+    const n: Vec3 = [dir, 0, 0]
+    for (let i = 0; i < N; i++) {
+      const p = rings[j][i]
+      const q = rings[j][(i + 1) % N]
+      pushVertex(g, mid, n, color)
+      pushVertex(g, dir > 0 ? p : q, n, color)
+      pushVertex(g, dir > 0 ? q : p, n, color)
+    }
+    for (let i = 0; i < N; i++) pushLine(g, rings[j][i], rings[j][(i + 1) % N])
+  }
+  // Outline the spine and the waist so blueprint mode reads the shape.
+  for (const i of [0, N / 4, N / 2])
+    for (let j = 0; j < last; j++) pushLine(g, rings[j][i], rings[j + 1][i])
+}
+
+const BAR_SIDES = 8
+
+/** A thin round bar between two points: wishbones, the halo, mirror stalks. */
+export function bar(
+  g: Geometry,
+  a: Vec3,
+  b: Vec3,
+  radius: number,
+  color: Rgba,
+): void {
+  const axis = normalize(sub(b, a))
+  const u = normalize(
+    cross(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]),
+  )
+  const v = cross(axis, u)
+  const ring = (k: number): Vec3 => {
+    const t = (k / BAR_SIDES) * Math.PI * 2
+    const c = Math.cos(t)
+    const s = Math.sin(t)
+    return [u[0] * c + v[0] * s, u[1] * c + v[1] * s, u[2] * c + v[2] * s]
+  }
+  const at = (p: Vec3, n: Vec3): Vec3 => [
+    p[0] + n[0] * radius,
+    p[1] + n[1] * radius,
+    p[2] + n[2] * radius,
+  ]
+  for (let k = 0; k < BAR_SIDES; k++) {
+    const n0 = ring(k)
+    const n1 = ring(k + 1)
+    for (const [p, n] of [
+      [a, n0],
+      [b, n0],
+      [b, n1],
+      [a, n0],
+      [b, n1],
+      [a, n1],
+    ] as const)
+      pushVertex(g, at(p, n), n, color)
+  }
+  pushLine(g, a, b)
+}

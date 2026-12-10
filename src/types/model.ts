@@ -20,6 +20,8 @@ export interface KitPlacement {
   raise: number
   /** The part's own explode distance inside the kit, in kit units. */
   subLift: number
+  /** Which way the kit's own parts spread: up (1) or along z (2), like a wheel on its axle. */
+  spread: 1 | 2
 }
 
 export interface ModelPart extends Geometry {
