@@ -1,0 +1,364 @@
+/* Experience as `git log --graph` (design C): log on the left, role panel on the right. */
+.experience-log {
+  container-type: inline-size;
+}
+
+.experience-log-command {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  color: var(--mut);
+}
+.experience-log-prompt {
+  color: var(--ok);
+}
+.experience-log-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: var(--fg);
+}
+
+.experience-log-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.git-log,
+.experience-log-detail {
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.git-log {
+  margin: 0;
+  padding: 8px 6px;
+  list-style: none;
+}
+.git-log > li {
+  transition: opacity 0.18s;
+}
+.git-log > li.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.git-graph-cell {
+  display: block;
+  width: 48px;
+  height: 100%;
+  overflow: visible;
+}
+.git-graph-cell path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.git-graph-main {
+  stroke: var(--fg);
+}
+.git-graph-branch {
+  stroke: var(--lane);
+}
+.git-graph-dot {
+  fill: var(--bg);
+  stroke-width: 2;
+}
+.git-graph-dot-main {
+  stroke: var(--fg);
+}
+.git-graph-dot-branch {
+  stroke: var(--lane);
+}
+.git-graph-dot-main.is-filled {
+  fill: var(--fg);
+}
+.git-graph-dot-branch.is-filled {
+  fill: var(--lane);
+}
+
+.git-log-year {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+}
+.git-log-year > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.git-log-year > span::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--bd);
+}
+
+.git-log-commit {
+  display: grid;
+  grid-template-columns: 56px 70px minmax(0, 1fr) 48px;
+  align-items: center;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--fg);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  transition:
+    background 0.5s,
+    box-shadow 0.5s;
+}
+button.git-log-commit {
+  cursor: pointer;
+}
+button.git-log-commit:hover,
+.git-log-commit.is-selected {
+  background: var(--card);
+}
+.git-log-line.is-landing .git-log-commit {
+  background: var(--card);
+  box-shadow: inset 2px 0 0 var(--fg);
+}
+.git-log-hash {
+  color: var(--warn);
+}
+.git-log-message {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.git-log-quiet {
+  color: var(--mut);
+}
+.git-log-ref {
+  margin-right: 8px;
+  padding: 1px 7px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.git-log-ref-head {
+  color: var(--lane);
+}
+.git-log-ref-main {
+  color: var(--ok);
+}
+.git-log-date {
+  color: var(--mut);
+  font-size: 12px;
+  text-align: right;
+}
+
+.experience-log-detail {
+  position: sticky;
+  top: 0;
+  container-type: inline-size;
+}
+.experience-log-detail .experience-description {
+  text-align: left;
+}
+
+.role-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 24px;
+  text-align: center;
+}
+.role-empty pre {
+  margin: 0 0 8px;
+  color: var(--bd-strong);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+}
+.role-empty-title {
+  font-weight: 700;
+}
+
+.role-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 24px;
+}
+.role-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.role-detail-head h4 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.role-detail-branch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--lane);
+  font-weight: 700;
+}
+.role-detail-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: var(--mut);
+  background: var(--card);
+  font-size: 11px;
+}
+.role-detail-status.is-open {
+  color: var(--lane);
+  background: color-mix(in srgb, var(--lane) 12%, transparent);
+}
+
+.role-detail-body {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bd);
+}
+.role-detail-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.role-detail-facts dt,
+.role-detail-label {
+  color: var(--mut);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.role-detail-facts dd {
+  margin: 2px 0 0;
+}
+.role-detail-story {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.role-detail-label {
+  margin-bottom: 6px;
+}
+
+.role-detail-commits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.role-detail-commits button {
+  display: grid;
+  grid-template-columns: 18px 70px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--mut);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.role-detail-commits button > span:not(.role-detail-rail) {
+  padding: 5px 0;
+}
+.role-detail-commits button:hover {
+  background: var(--card);
+}
+.role-detail-commits button.is-selected {
+  color: var(--fg);
+  font-weight: 700;
+}
+.role-detail-commits .git-log-hash {
+  font-weight: 400;
+}
+.role-detail-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.role-detail-rail > span:first-child {
+  height: 9px;
+}
+.role-detail-rail > span:last-child {
+  flex: 1;
+}
+.role-detail-rail > .is-line {
+  border-left: 2px solid var(--lane);
+}
+.role-detail-dot {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--lane);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.is-selected .role-detail-dot {
+  background: var(--lane);
+}
+
+.git-log :is(button):focus-visible,
+.role-detail-commits button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+
+/* Narrow editor pane or phone: panel under the log, dates hidden. */
+@container (max-width: 820px) {
+  .experience-log-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .experience-log-detail {
+    position: static;
+  }
+}
+@container (max-width: 520px) {
+  .git-log-commit {
+    grid-template-columns: 52px 64px minmax(0, 1fr);
+  }
+  .git-log-date {
+    display: none;
+  }
+}
+
+/* Narrow role panel: facts in a row above the story. */
+@container (max-width: 560px) {
+  .role-detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .role-detail-facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .git-log > li,
+  .git-log-commit {
+    transition: none;
+  }
+}
