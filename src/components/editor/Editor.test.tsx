@@ -152,7 +152,7 @@ describe('explorer and editor', () => {
   it('reuses tabs, supports keyboard selection, and closes to an empty editor', async () => {
     await openFile('about.md')
     await openFile('experience.md')
-    expect(container.textContent).toContain(experience[0].t)
+    expect(container.textContent).toContain(experience[0].commits[0])
     await openFile('experience.md')
     expect(container.querySelectorAll('[role="tab"]')).toHaveLength(2)
     const active = container.querySelector<HTMLElement>(
@@ -293,5 +293,30 @@ describe('explorer and editor', () => {
       URL.createObjectURL = originalCreate
       URL.revokeObjectURL = originalRevoke
     }
+  })
+})
+
+describe('experience git log', () => {
+  it('starts with no role, shows one when a commit is clicked, and clears it again', async () => {
+    await openFile('experience.md')
+    const detail = () =>
+      container.querySelector('[aria-label="Selected role"]')!.textContent
+    expect(detail()).toContain('no commit checked out')
+
+    const role = experience[1]
+    const commit = [
+      ...container.querySelectorAll<HTMLButtonElement>('.git-log-commit'),
+    ].find((element) => element.textContent?.includes(role.commits[1]))!
+    await click(commit)
+    expect(commit.getAttribute('aria-pressed')).toBe('true')
+    expect(detail()).toContain(role.t)
+    expect(detail()).toContain(role.o)
+    expect(detail()).toContain('merged')
+    expect(
+      container.querySelectorAll('.role-detail-commits button'),
+    ).toHaveLength(role.commits.length)
+
+    await click(commit)
+    expect(detail()).toContain('no commit checked out')
   })
 })
