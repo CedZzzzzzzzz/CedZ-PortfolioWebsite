@@ -16,6 +16,7 @@ import { aboutCommand } from './about'
 import { experienceCommand } from './experience'
 import { skillsCommand } from './skills'
 import { projectsCommand } from './projects'
+import { runCommand } from './run'
 import { resumeCommand } from './resume'
 import { contactCommand } from './contact'
 import { plainCommand } from './plain'
@@ -97,6 +98,7 @@ export const commandRegistry = createCommandRegistry([
   experienceCommand,
   skillsCommand,
   projectsCommand,
+  runCommand,
   resumeCommand,
   contactCommand,
   plainCommand,
