@@ -62,7 +62,13 @@ export function TabBar() {
                 }
               }}
             >
-              <Icon name={file.kind === 'projects' ? 'folder' : 'file'} />{' '}
+              <Icon
+                name={
+                  file.kind === 'projects' || file.kind === 'models'
+                    ? 'folder'
+                    : 'file'
+                }
+              />{' '}
               {file.name}
             </button>
             <button

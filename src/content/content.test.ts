@@ -24,6 +24,8 @@ describe('content integrity', () => {
       if (file.kind === 'project') expect(projectIds.has(file.id)).toBe(true)
       else if (file.kind === 'certification') {
         expect(file.id).toMatch(/^certification-/)
+      } else if (file.kind === 'model') {
+        expect(projectIds.has(file.id.replace(/^model-/, ''))).toBe(true)
       } else expect(file.id).toBe(file.kind)
       if (file.parentId) expect(fileIds.has(file.parentId)).toBe(true)
     }

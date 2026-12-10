@@ -8,6 +8,8 @@ export type FileKind =
   | 'certifications'
   | 'project'
   | 'certification'
+  | 'models'
+  | 'model'
   | 'resume'
   | 'contact'
 
