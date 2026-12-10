@@ -149,6 +149,18 @@ describe('explorer and editor', () => {
     ).toBe('https://coursera.org/share/fabf0c3097397127b88852553d8f4e47')
   })
 
+  it('shows the about session and opens pages from its chips', async () => {
+    await openFile('about.md')
+    const session = container.querySelector('.about-transcript')!
+    expect(session.textContent).toContain('whoami')
+    expect(session.textContent).toContain('quantis-f1.tech')
+    await click(button('experience'))
+    expect(
+      container.querySelector('[role="tab"][aria-selected="true"]')
+        ?.textContent,
+    ).toContain('experience.md')
+  })
+
   it('reuses tabs, supports keyboard selection, and closes to an empty editor', async () => {
     await openFile('about.md')
     await openFile('experience.md')
