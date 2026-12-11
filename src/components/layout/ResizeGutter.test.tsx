@@ -26,8 +26,8 @@ it('exposes size limits and resizes with keyboard controls', async () => {
     )
     const separator = container.querySelector('[role="separator"]')!
     expect(separator.getAttribute('aria-valuenow')).toBe('250')
-    expect(separator.getAttribute('aria-valuemin')).toBe('190')
-    expect(separator.getAttribute('aria-valuemax')).toBe('420')
+    expect(separator.getAttribute('aria-valuemin')).toBe('360')
+    expect(separator.getAttribute('aria-valuemax')).toBe('760')
     expect(separator.getAttribute('tabindex')).toBe('0')
     await act(async () => {
       separator.dispatchEvent(
@@ -40,13 +40,13 @@ it('exposes size limits and resizes with keyboard controls', async () => {
         new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
       )
     })
-    expect(resize).toHaveBeenLastCalledWith(190)
+    expect(resize).toHaveBeenLastCalledWith(360)
     await act(async () => {
       separator.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
       )
     })
-    expect(resize).toHaveBeenLastCalledWith(420)
+    expect(resize).toHaveBeenLastCalledWith(760)
   } finally {
     await act(async () => root.unmount())
     vi.unstubAllGlobals()

@@ -23,7 +23,7 @@ export function ResizeGutter({
     ? 'Editor and terminal'
     : axis === 'left'
       ? 'Explorer width'
-      : 'Profile width'
+      : 'Terminal width'
   const limits = paneLimits[axis]
   return (
     <div
@@ -38,7 +38,7 @@ export function ResizeGutter({
           ? 'editor terminal'
           : axis === 'left'
             ? 'explorer'
-            : 'profile'
+            : 'terminal'
       }
       aria-valuenow={horizontal ? Math.round(value * 100) : Math.round(value)}
       aria-valuemin={horizontal ? limits.min * 100 : limits.min}
