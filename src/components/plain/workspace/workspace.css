@@ -239,6 +239,93 @@ html:has(.dp) {
   animation-delay: 90ms;
 }
 
+/* First-visit intro (src/lib/intro.ts): the bar waits hidden, types its
+   path while collapsed, then opens slower than a logo click, item by item. */
+.dp-bar-await {
+  opacity: 0;
+}
+
+.dp-bar-typing .dp-path {
+  animation: dp-type 900ms steps(19) 300ms both;
+}
+
+.dp-bar.dp-bar-intro {
+  transition-duration: 1200ms;
+}
+
+.dp-bar-intro .dp-logo img {
+  transition-duration: 1300ms;
+}
+
+.dp-bar-intro .dp-nav {
+  animation-duration: 800ms;
+}
+
+.dp-bar-intro .dp-nav-a {
+  animation: dp-pop 800ms var(--ease-out) calc(250ms + var(--i) * 90ms) both;
+}
+
+.dp-bar-intro .dp-bar-end {
+  animation-duration: 800ms;
+  animation-delay: 1000ms;
+}
+
+.dp-intro-wait
+  :is(
+    .dp-hero-photo,
+    .dp-eyebrow,
+    .dp-hero-name,
+    .dp-hero-role,
+    .dp-hero-socials,
+    .dp-byte
+  ) {
+  opacity: 0;
+}
+
+.dp-intro-reveal .dp-hero-photo {
+  animation: dp-intro-photo 1000ms var(--ease-out) both;
+}
+
+.dp-intro-reveal
+  :is(.dp-eyebrow, .dp-hero-name, .dp-hero-role, .dp-hero-socials) {
+  animation: dp-intro-rise 700ms var(--ease-out) both;
+}
+
+.dp-intro-reveal .dp-hero-name {
+  animation-delay: 100ms;
+}
+
+.dp-intro-reveal .dp-hero-role {
+  animation-delay: 200ms;
+}
+
+.dp-intro-reveal .dp-hero-socials {
+  animation-delay: 300ms;
+}
+
+@keyframes dp-type {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: calc(19ch + 16px);
+  }
+}
+
+@keyframes dp-intro-photo {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes dp-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
 /* ---------- Top bar ---------- */
 .dp-bar-slot {
   position: sticky;
@@ -270,7 +357,9 @@ html:has(.dp) {
   box-shadow:
     0 14px 36px rgba(0, 0, 0, 0.4),
     0 0 24px rgba(var(--ac-rgb), 0.1);
-  transition: max-width 520ms var(--ease-out);
+  transition:
+    max-width 520ms var(--ease-out),
+    opacity 250ms ease;
 }
 
 .dp-bar.collapsed {

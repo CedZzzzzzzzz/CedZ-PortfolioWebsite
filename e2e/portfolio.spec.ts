@@ -1,6 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+// The first-visit intro covers the page for 5s; these tests are about the page itself.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    window.localStorage.setItem('cedz-intro-seen', 'true'),
+  )
+})
+
 test('initial HTML includes SEO metadata, a social image, and a text fallback', async ({
   request,
 }) => {

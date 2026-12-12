@@ -1,0 +1,158 @@
+/* First-visit boot intro. Timings match introTimeline in src/lib/intro.ts. */
+.boot-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  background-color: var(--bg);
+  color: var(--mut);
+  font:
+    15px/1.6 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  transition: background-color 700ms ease 100ms;
+}
+
+/* Once the logo starts to glide the page shows through, and clicks reach it. */
+.boot-intro:not(.is-boot) {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.boot-logo {
+  width: 300px;
+  overflow: visible;
+}
+
+.boot-logo path {
+  stroke: var(--ac);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation:
+    boot-draw 1000ms ease-in-out 400ms forwards,
+    boot-fill 400ms ease 1200ms forwards;
+}
+
+/* Hands over to the nav's own logo once the bar is in. */
+.boot-intro.is-collapsed .boot-logo {
+  opacity: 0;
+  transition: opacity 200ms ease 250ms;
+}
+
+.boot-lines {
+  width: 34ch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: boot-out 300ms ease 3300ms forwards;
+}
+
+.boot-lines p {
+  margin: 0;
+  white-space: pre;
+}
+
+.boot-typed {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: boot-type 700ms steps(21) 150ms both;
+}
+
+.boot-caret {
+  color: var(--ac);
+  animation: boot-blink 1060ms steps(1) infinite;
+}
+
+.boot-line {
+  opacity: 0;
+  animation: boot-line 300ms ease-out forwards;
+}
+
+.boot-open {
+  color: var(--fg);
+}
+
+.boot-accent {
+  color: var(--ac);
+}
+
+.boot-ok {
+  color: var(--ok);
+}
+
+.boot-skip {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.boot-skip:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 3px;
+}
+
+.boot-intro:not(.is-boot) .boot-skip {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+@keyframes boot-type {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: 21ch;
+  }
+}
+
+@keyframes boot-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes boot-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes boot-fill {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+
+@keyframes boot-line {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes boot-out {
+  to {
+    opacity: 0;
+  }
+}

@@ -13,6 +13,8 @@ import { useByte } from './hooks/useByte'
 import { useWorkspaceDispatch } from './state/useWorkspaceDispatch'
 import { MotionProvider } from './components/motion/MotionProvider'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
+import { BootIntro } from './components/intro/BootIntro'
+import { IntroProvider } from './state/IntroProvider'
 
 const BytePanel = lazy(() =>
   import('./components/byte/BytePanel').then((module) => ({
@@ -129,6 +131,7 @@ function Application() {
           </Suspense>
         </ErrorBoundary>
       )}
+      <BootIntro />
       <ErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <BytePanel />
@@ -145,7 +148,9 @@ function App() {
       <LauncherProvider>
         <ByteProvider>
           <MotionProvider>
-            <Application />
+            <IntroProvider>
+              <Application />
+            </IntroProvider>
           </MotionProvider>
         </ByteProvider>
       </LauncherProvider>
