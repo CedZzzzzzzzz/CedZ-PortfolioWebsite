@@ -130,6 +130,20 @@ it('captures visitor information once even in Strict Mode, renders landing, and 
   expect(document.documentElement.dataset.theme).toBe('blue')
   expect(gather).toHaveBeenCalledTimes(1)
 })
+it('opens and closes Byte from the activity bar', async () => {
+  await mount()
+  const byte = container.querySelector<HTMLButtonElement>(
+    '[aria-label="Byte"]',
+  )!
+  const state = () =>
+    JSON.parse(container.querySelector('[data-state]')!.textContent!)
+  await act(async () => byte.click())
+  expect(state().byteOpen).toBe(true)
+  expect(byte.getAttribute('aria-pressed')).toBe('true')
+  await act(async () => byte.click())
+  expect(state().byteOpen).toBe(false)
+})
+
 it('runs suggestions and clickable output, recalls commands, preserves the draft, and completes', async () => {
   await mount()
   await act(async () => input().focus())
