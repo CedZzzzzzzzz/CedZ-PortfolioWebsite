@@ -115,7 +115,7 @@
   --bg: #f5f6f8;
   --bg-rgb: 245, 246, 248;
   --fg: #1f2937;
-  --mut: #5b6472;
+  --mut: #475263;
   --soft: #374151;
   --eye: #374151;
   --ac: #111827;
@@ -308,6 +308,11 @@ html:has(.dp) {
   width: 54px;
   height: 54px;
   transition: transform 640ms var(--ease-pop);
+}
+
+/* Logo.png is a white mark: invert it to dark on the light theme. */
+:root[data-theme='light'] .dp-logo img {
+  filter: invert(1);
 }
 
 .dp-logo:hover {
