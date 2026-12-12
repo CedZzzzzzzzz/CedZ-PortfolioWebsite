@@ -40,7 +40,7 @@ test('landing renders and a terminal command opens a file', async ({
   await command.fill('open about')
   await command.press('Enter')
   await expect(page.getByRole('tab', { name: /about\.md/i })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /who_am_i/i })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About me' })).toBeVisible()
   await expect(
     page.getByText(
       /fourth-year Bachelor of Science Computer Engineering student/i,
@@ -135,7 +135,7 @@ test('launcher opens a page and restores focus to its opener', async ({
   const search = page.getByRole('combobox', { name: 'Search launcher' })
   await search.fill('about')
   await search.press('Enter')
-  await expect(page.getByRole('heading', { name: /who_am_i/i })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About me' })).toBeVisible()
   await expect(launcherButton).toBeFocused()
 })
 
@@ -240,7 +240,7 @@ test('mobile layout stacks panes and opens a page without horizontal overflow', 
   await command.fill('open about')
   await command.press('Enter')
   await expect(page.getByRole('tab', { name: /about\.md/i })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /who_am_i/i })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About me' })).toBeVisible()
 
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
