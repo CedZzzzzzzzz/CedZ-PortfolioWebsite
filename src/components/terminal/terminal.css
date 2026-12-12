@@ -89,9 +89,31 @@
 .terminal-prompt:focus-within .prompt-arrow {
   text-shadow: 0 0 8px var(--ac);
 }
+/* The input and its grey completion share one box and one font. */
+.prompt-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.prompt-ghost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--mut);
+  pointer-events: none;
+  font: inherit;
+  display: flex;
+  align-items: center;
+}
+.prompt-ghost > span {
+  visibility: hidden;
+}
 .terminal-prompt input {
   flex: 1;
   min-width: 0;
+  font: inherit;
   background: transparent;
   color: var(--fg);
   border: 0;
@@ -188,7 +210,7 @@
   text-align: left;
   cursor: pointer;
 }
-.terminal-suggest li:first-child button,
+.terminal-suggest button.is-active,
 .terminal-suggest button:hover {
   background: var(--bd);
   background: color-mix(in srgb, var(--ac) 10%, transparent);

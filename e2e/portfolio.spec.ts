@@ -36,7 +36,7 @@ test('landing renders and a terminal command opens a file', async ({
 }) => {
   await page.goto('/terminal')
   await expect(page.getByText('booting cedz.portfolio ...')).toBeVisible()
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open about')
   await command.press('Enter')
   await expect(page.getByRole('tab', { name: /about\.md/i })).toBeVisible()
@@ -58,7 +58,7 @@ test('opening resume displays the actual PDF in the editor', async ({
   page,
 }) => {
   await page.goto('/terminal')
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open resume')
   await command.press('Enter')
   const preview = page.getByTitle('Marcus Cedric S. Pedrosa resume PDF')
@@ -90,7 +90,7 @@ test('certifications open PDFs and verification links inside the workspace', asy
 
 test('project preview stays contained and responsive', async ({ page }) => {
   await page.goto('/terminal')
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open ecobench')
   await command.press('Enter')
   const preview = page.locator('.project-hero')
@@ -236,7 +236,7 @@ test('mobile layout stacks panes and opens a page without horizontal overflow', 
   )
   expect(paneOrder).toEqual(['editor', 'terminal', 'explorer', 'profile'])
 
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open about')
   await command.press('Enter')
   await expect(page.getByRole('tab', { name: /about\.md/i })).toBeVisible()
@@ -339,7 +339,7 @@ test('workspace remains readable when modern CSS declarations are ignored', asyn
   await page.goto('/terminal')
   await expect(page.getByText('booting cedz.portfolio ...')).toBeVisible()
   await expect(
-    page.getByRole('textbox', { name: 'Terminal command' }),
+    page.getByRole('combobox', { name: 'Terminal command' }),
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'EXPLORER' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'PROFILE' })).toBeVisible()
@@ -356,7 +356,7 @@ test('a hash deep link opens that file and follows the active tab', async ({
 }) => {
   await page.goto('/terminal#ecobench')
   await expect(page.getByRole('tab', { name: /ecobench\.md/ })).toBeVisible()
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open about')
   await command.press('Enter')
   await expect(page).toHaveURL(/\/terminal#about$/)

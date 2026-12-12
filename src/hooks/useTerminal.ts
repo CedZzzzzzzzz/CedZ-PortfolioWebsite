@@ -164,10 +164,12 @@ export function useTerminal(registry: CommandRegistry = commandRegistry) {
     draft.current = next.draft
     setInput(next.input)
   }
+  const matches = !input || /\s/.test(input) ? [] : registry.complete(input)
+  // What Tab would turn the input into; the prompt previews it in grey.
+  const completion = completeInput(input, matches)
   function complete() {
     if (/\s/.test(input)) return
-    const matches = registry.complete(input)
-    const completed = completeInput(input, matches)
+    const completed = completion
     setInput(completed)
     if (matches.length > 1 && completed === input) {
       const lines: Line[] = [
@@ -187,5 +189,6 @@ export function useTerminal(registry: CommandRegistry = commandRegistry) {
     run,
     navigateHistory,
     complete,
+    completion,
   }
 }

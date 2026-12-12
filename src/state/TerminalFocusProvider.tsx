@@ -1,9 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useStoredState } from '../hooks/useStoredState'
 import { TerminalFocusContext } from './terminalFocusContext'
 
 export function TerminalFocusProvider({ children }: { children: ReactNode }) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const [terminalOpen, setTerminalOpen] = useState(true)
+  const [terminalOpen, setTerminalOpen] = useStoredState(
+    'cedz-terminal-open',
+    true,
+    (value): value is boolean => typeof value === 'boolean',
+  )
   const focusAfterOpen = useRef(false)
   // A hidden input cannot take focus, so wait for the column to show.
   useEffect(() => {
@@ -26,7 +31,7 @@ export function TerminalFocusProvider({ children }: { children: ReactNode }) {
         setTerminalOpen(true)
       },
     }),
-    [terminalOpen],
+    [terminalOpen, setTerminalOpen],
   )
   return (
     <TerminalFocusContext.Provider value={value}>
