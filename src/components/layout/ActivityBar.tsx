@@ -1,14 +1,15 @@
 import { useTerminalFocus } from '../../hooks/useTerminalFocus'
+import type { SidePanel } from '../../lib/sidePanel'
 import { Icon } from '../ui/Icon'
-
-export type SidePanel = 'explorer' | 'profile'
 
 interface Props {
   panel: SidePanel
+  /** False when the side column is collapsed, as it starts on medium screens. */
+  sideOpen: boolean
   onPanel: (panel: SidePanel) => void
 }
 
-export function ActivityBar({ panel, onPanel }: Props) {
+export function ActivityBar({ panel, sideOpen, onPanel }: Props) {
   const { terminalOpen, setTerminalOpen, focusTerminal } = useTerminalFocus()
   return (
     <nav className="activity-bar" aria-label="Side panels">
@@ -16,7 +17,7 @@ export function ActivityBar({ panel, onPanel }: Props) {
         type="button"
         aria-label="Explorer"
         title="Explorer"
-        aria-pressed={panel === 'explorer'}
+        aria-pressed={sideOpen && panel === 'explorer'}
         onClick={() => onPanel('explorer')}
       >
         <Icon name="file" size={20} />
@@ -25,7 +26,7 @@ export function ActivityBar({ panel, onPanel }: Props) {
         type="button"
         aria-label="Profile"
         title="Profile"
-        aria-pressed={panel === 'profile'}
+        aria-pressed={sideOpen && panel === 'profile'}
         onClick={() => onPanel('profile')}
       >
         <Icon name="user" size={20} />
