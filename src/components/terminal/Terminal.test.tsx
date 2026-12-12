@@ -31,7 +31,7 @@ async function mount(registry: CommandRegistry = commandRegistry) {
         <WorkspaceProvider>
           <ByteProvider>
             <TerminalFocusProvider>
-              <ActivityBar panel="explorer" onPanel={() => {}} />
+              <ActivityBar panel="explorer" sideOpen onPanel={() => {}} />
               <Terminal registry={registry} />
               <State />
             </TerminalFocusProvider>
@@ -165,6 +165,47 @@ it('runs suggestions and clickable output, recalls commands, preserves the draft
   expect(log().textContent).toContain('clear · cat · code · contact')
   await run('clear')
   expect(log().textContent).toBe('')
+})
+it('picks suggestions with the arrow keys and previews the Tab completion', async () => {
+  await mount()
+  await act(async () => input().focus())
+  await type('proj')
+  const ghost = () => container.querySelector('.prompt-ghost')!.textContent
+  expect(ghost()).toBe('projects')
+  await key('Tab')
+  expect(input().value).toBe('projects ')
+  await type('t')
+  const options = () =>
+    [...container.querySelectorAll('[role="option"]')].map(
+      (option) => option.getAttribute('aria-selected') === 'true',
+    )
+  expect(options().some(Boolean)).toBe(false)
+  await key('ArrowDown')
+  expect(options()[0]).toBe(true)
+  await key('ArrowUp')
+  expect(options().at(-1)).toBe(true)
+  const picked = container.querySelector(
+    '[role="option"][aria-selected="true"]',
+  )!
+  const name = picked.querySelector('.suggest-name')!.textContent!
+  expect(input().getAttribute('aria-activedescendant')).toBe(picked.id)
+  await act(async () => {
+    container
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  })
+  expect(log().textContent).toContain(name)
+  expect(log().textContent).not.toContain('command not found')
+})
+it('remembers a hidden terminal after a refresh', async () => {
+  await mount()
+  const toggle = () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Terminal"]')!
+  await act(async () => toggle().click())
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  await mount()
+  expect(toggle().getAttribute('aria-pressed')).toBe('false')
 })
 it('shows pending output and applies a resolved effect exactly once', async () => {
   const deferred = deferredRegistry()
