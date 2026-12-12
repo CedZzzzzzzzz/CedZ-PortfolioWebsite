@@ -1,4 +1,6 @@
+import { useByte } from '../../hooks/useByte'
 import { useTerminalFocus } from '../../hooks/useTerminalFocus'
+import { useWorkspaceState } from '../../state/useWorkspaceState'
 import { Icon } from '../ui/Icon'
 
 export type SidePanel = 'explorer' | 'profile'
@@ -10,6 +12,8 @@ interface Props {
 
 export function ActivityBar({ panel, onPanel }: Props) {
   const { terminalOpen, setTerminalOpen, focusTerminal } = useTerminalFocus()
+  const { byteOpen } = useWorkspaceState()
+  const byte = useByte()
   return (
     <nav className="activity-bar" aria-label="Side panels">
       <button
@@ -40,6 +44,18 @@ export function ActivityBar({ panel, onPanel }: Props) {
         }
       >
         <Icon name="prompt" size={20} />
+      </button>
+      <button
+        type="button"
+        aria-label="Byte"
+        title={byteOpen ? 'Close Byte' : 'Ask Byte'}
+        aria-pressed={byteOpen}
+        aria-controls="byte-panel"
+        onClick={(event) =>
+          byteOpen ? byte.close() : byte.open(event.currentTarget)
+        }
+      >
+        <Icon name="chat" size={20} />
       </button>
     </nav>
   )
