@@ -8,7 +8,7 @@ import { TerminalFocusProvider } from '../../state/TerminalFocusProvider'
 import { useWorkspaceState } from '../../state/useWorkspaceState'
 import { Terminal } from './Terminal'
 import { TerminalLine } from './TerminalLine'
-import { TopBar } from '../layout/TopBar'
+import { ActivityBar } from '../layout/ActivityBar'
 import {
   createCommandRegistry,
   commandRegistry,
@@ -31,7 +31,7 @@ async function mount(registry: CommandRegistry = commandRegistry) {
         <WorkspaceProvider>
           <ByteProvider>
             <TerminalFocusProvider>
-              <TopBar />
+              <ActivityBar panel="explorer" onPanel={() => {}} />
               <Terminal registry={registry} />
               <State />
             </TerminalFocusProvider>
@@ -106,7 +106,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-it('captures visitor information once even in Strict Mode, renders landing, and shares focus with TopBar', async () => {
+it('captures visitor information once even in Strict Mode, renders landing, and shares focus with the activity bar', async () => {
   const gather = vi.spyOn(visitor, 'getVisitorInfo')
   await mount()
   expect(gather).toHaveBeenCalledTimes(1)
@@ -116,24 +116,30 @@ it('captures visitor information once even in Strict Mode, renders landing, and 
     '██████',
   )
   expect(log().textContent).toContain('5 projects · 4 skill groups · 6 themes')
-  await act(async () =>
-    container
-      .querySelector<HTMLButtonElement>('[aria-label="Focus terminal"]')!
-      .click(),
-  )
+  const toggle = container.querySelector<HTMLButtonElement>(
+    '[aria-label="Terminal"]',
+  )!
+  expect(toggle.getAttribute('aria-pressed')).toBe('true')
+  await act(async () => toggle.click())
+  expect(toggle.getAttribute('aria-pressed')).toBe('false')
+  await act(async () => toggle.click())
+  expect(toggle.getAttribute('aria-pressed')).toBe('true')
   expect(document.activeElement).toBe(input())
   await run('theme blue')
   expect(log().getAttribute('aria-live')).toBe('polite')
   expect(document.documentElement.dataset.theme).toBe('blue')
   expect(gather).toHaveBeenCalledTimes(1)
 })
-it('runs chips and clickable output, recalls commands, preserves the draft, and completes', async () => {
+it('runs suggestions and clickable output, recalls commands, preserves the draft, and completes', async () => {
   await mount()
-  await act(async () =>
-    container
-      .querySelector<HTMLButtonElement>('.terminal-chips button')!
-      .click(),
-  )
+  await act(async () => input().focus())
+  await type('hel')
+  const suggestion = [
+    ...container.querySelectorAll<HTMLButtonElement>(
+      '.terminal-suggest button',
+    ),
+  ].find((button) => button.textContent?.startsWith('help'))!
+  await act(async () => suggestion.click())
   expect(log().textContent).toContain('Open a file by name or id')
   await run('ls')
   const file = [...log().querySelectorAll('button')].find(

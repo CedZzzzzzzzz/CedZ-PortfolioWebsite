@@ -91,9 +91,7 @@ export function DesktopNavBar({ active }: DesktopNavBarProps) {
                   <span className="dp-term-glyph" aria-hidden="true">
                     &gt;_
                   </span>
-                  <span className="dp-lbl" aria-hidden="true">
-                    Terminal view
-                  </span>
+                  <span aria-hidden="true">Terminal</span>
                 </button>
               </div>
             </>

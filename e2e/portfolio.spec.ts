@@ -141,6 +141,7 @@ test('launcher opens a page and restores focus to its opener', async ({
 
 test('theme switching and plain view toggle work', async ({ page }) => {
   await page.goto('/terminal')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('radio', { name: 'Night Blue' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue')
   await page
@@ -207,7 +208,7 @@ test('theme switching and plain view toggle work', async ({ page }) => {
   const interactiveToggle = page.getByRole('button', { name: 'Terminal view' })
   await expect(interactiveToggle).toBeVisible()
   await interactiveToggle.hover()
-  await expect(interactiveToggle.getByText('Terminal view')).toBeVisible()
+  await expect(interactiveToggle.getByText('Terminal')).toBeVisible()
   await interactiveToggle.click()
   await expect(page.locator('.plain-page')).toHaveCount(0)
   await expect(page.getByRole('banner')).toBeVisible()
@@ -271,6 +272,7 @@ test('Byte opens and answers from keywords when the AI is unreachable', async ({
 }) => {
   await page.route('**/api/chat', (route) => route.abort())
   await page.goto('/terminal')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('button', { name: 'ask Byte' }).click()
   const input = page.getByRole('textbox', { name: 'Ask Byte' })
   await expect(input).toBeFocused()
@@ -289,6 +291,7 @@ test('axe finds no serious or critical violations on each theme and plain view',
   page,
 }) => {
   await page.goto('/terminal')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   for (const [name, theme] of [
     ['dark', 'dark'],
     ['Night Blue', 'blue'],

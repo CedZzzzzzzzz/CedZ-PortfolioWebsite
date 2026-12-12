@@ -4,6 +4,9 @@
   gap: 12px;
 }
 .tree-root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--fg);
 }
 .tree-root .portfolio-icon {
@@ -23,6 +26,9 @@
   align-items: center;
 }
 .file-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   text-align: left;
   width: 100%;
   padding: 5px 6px;

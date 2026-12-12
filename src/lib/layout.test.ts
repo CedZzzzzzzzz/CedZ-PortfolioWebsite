@@ -10,18 +10,18 @@ import {
 describe('pane resize math', () => {
   it('uses drag deltas without jumping to the pointer position', () => {
     expect(sizeFromPointer('left', 210, 225, 245, 600)).toBe(230)
-    expect(sizeFromPointer('right', 250, 900, 920, 600)).toBe(230)
+    expect(sizeFromPointer('right', 500, 900, 920, 600)).toBe(480)
     expect(sizeFromPointer('rowRatio', 0.5, 300, 359, 600)).toBeCloseTo(0.6)
   })
 
   it('clamps each dimension at both ends', () => {
     expect(clampPaneSize('left', 0)).toBe(140)
     expect(clampPaneSize('left', 999)).toBe(420)
-    expect(clampPaneSize('right', 0)).toBe(190)
-    expect(clampPaneSize('right', 999)).toBe(420)
+    expect(clampPaneSize('right', 0)).toBe(360)
+    expect(clampPaneSize('right', 999)).toBe(760)
     expect(clampPaneSize('rowRatio', 0)).toBe(0.2)
     expect(clampPaneSize('rowRatio', 1)).toBe(0.8)
-    expect(clampPaneSize('left', NaN)).toBe(210)
+    expect(clampPaneSize('left', NaN)).toBe(230)
     expect(sizeFromPointer('rowRatio', 0.5, 0, 100, 0)).toBe(0.8)
   })
 })
@@ -34,7 +34,7 @@ describe('pane persistence', () => {
     }
     expect(loadPaneSizes(storage)).toEqual({
       left: 140,
-      right: 420,
+      right: 760,
       rowRatio: 0.7,
     })
   })

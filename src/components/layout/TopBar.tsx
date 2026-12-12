@@ -2,17 +2,13 @@ import { useEffect, useState } from 'react'
 import { useActiveFile } from '../../state/useActiveFile'
 import { useWorkspaceDispatch } from '../../state/useWorkspaceDispatch'
 import { useWorkspaceState } from '../../state/useWorkspaceState'
-import { useTerminalFocus } from '../../hooks/useTerminalFocus'
-import { themeNames } from '../../theme/themes'
 import { useLauncher } from '../../state/useLauncher'
-import { shortcuts, shortcutText } from '../../lib/shortcuts/registry'
 import { Icon } from '../ui/Icon'
 
 export function TopBar() {
-  const { focusTerminal } = useTerminalFocus()
   const launcher = useLauncher()
   const file = useActiveFile()
-  const { plainView, theme } = useWorkspaceState()
+  const { plainView } = useWorkspaceState()
   const dispatch = useWorkspaceDispatch()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -24,24 +20,18 @@ export function TopBar() {
       <div className="bar-start">
         <button
           type="button"
+          className="bar-icon"
           aria-label="Launcher"
           onClick={(event) => launcher.show(event.currentTarget)}
         >
           <Icon name="diamond" />
-        </button>
-        <button
-          type="button"
-          aria-label="Focus terminal"
-          onClick={focusTerminal}
-        >
-          <Icon name="prompt" />
         </button>
         <span
           className="file-path"
           title={`~/cedz-portfolio/${file?.name ?? ''}`}
         >
           <span className="desktop-label">~/cedz-portfolio/</span>
-          {file?.name ?? ''}
+          <span className="file-name">{file?.name ?? ''}</span>
         </span>
       </div>
       <time dateTime={now.toISOString()}>
@@ -50,21 +40,20 @@ export function TopBar() {
       <div className="bar-end">
         <button
           type="button"
+          className="view-pill"
           aria-pressed={plainView}
           aria-label={plainView ? 'Terminal view' : 'Portfolio view'}
           onClick={() =>
             dispatch({ type: 'set-plain-view', enabled: !plainView })
           }
         >
-          <Icon name={plainView ? 'return' : 'menu'} />
+          <span className="view-pill-glyph" aria-hidden="true">
+            {plainView ? '>_' : '←'}
+          </span>
           <span className="bar-label">
-            {plainView ? 'Terminal' : 'Portfolio view'}
+            {plainView ? 'Terminal' : 'Portfolio'}
           </span>
         </button>
-        <span className="desktop-label">{themeNames[theme]}</span>
-        <span className="desktop-label shortcut-hint">
-          {shortcutText(shortcuts[0].bindings[0])}
-        </span>
       </div>
     </header>
   )

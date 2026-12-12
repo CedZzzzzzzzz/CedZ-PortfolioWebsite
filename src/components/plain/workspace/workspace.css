@@ -397,8 +397,7 @@ html:has(.dp) {
     opacity 200ms ease;
 }
 
-.dp-nav-a:is(:hover, :focus-visible, [aria-current='location']) .dp-lbl,
-.dp-term:is(:hover, :focus-visible) .dp-lbl {
+.dp-nav-a:is(:hover, :focus-visible, [aria-current='location']) .dp-lbl {
   max-width: 120px;
   margin-left: 9px;
   opacity: 1;
@@ -563,27 +562,27 @@ html:has(.dp) {
 
 .dp-term {
   flex: none;
-  min-width: 40px;
   height: 40px;
-  padding: 0 8px;
+  padding: 0 14px 0 12px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(135deg, var(--ac), var(--ac2)) border-box;
+  gap: 8px;
+  border: 1px solid rgba(var(--hi-rgb), 0.14);
+  border-radius: 999px;
+  background: transparent;
   color: var(--fg);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
 
 .dp-term:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 22px rgba(var(--ac-rgb), 0.35);
+  border-color: rgba(var(--ac-rgb), 0.55);
+  background-color: rgba(var(--ac-rgb), 0.08);
 }
 
 .dp-term-glyph {
