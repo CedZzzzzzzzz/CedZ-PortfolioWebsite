@@ -4,6 +4,7 @@ import { socials } from '../../../content/socials'
 import { themeNames, themes } from '../../../theme/themes'
 import { useWorkspaceDispatch } from '../../../state/useWorkspaceDispatch'
 import { useWorkspaceState } from '../../../state/useWorkspaceState'
+import { socialIcons } from '../socialIcons'
 import { mobileSections } from './mobileSections'
 
 interface MobileMenuProps {
@@ -56,13 +57,18 @@ export function MobileMenu({ id, open, active, onPick }: MobileMenuProps) {
               .map((social) => (
                 <a
                   key={social.label}
+                  className={`m-social-${social.label.toLowerCase()}`}
                   href={social.url}
+                  aria-label={social.label}
                   {...(social.url.startsWith('http') && {
                     target: '_blank',
                     rel: 'noopener noreferrer',
                   })}
                 >
-                  {social.label}
+                  <i
+                    className={socialIcons[social.label] || 'fas fa-link'}
+                    aria-hidden="true"
+                  />
                 </a>
               ))}
           </div>

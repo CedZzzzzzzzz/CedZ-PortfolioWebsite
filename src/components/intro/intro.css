@@ -37,8 +37,8 @@
   stroke-dashoffset: 1;
   fill-opacity: 0;
   animation:
-    boot-draw 1000ms ease-in-out 400ms forwards,
-    boot-fill 400ms ease 1200ms forwards;
+    boot-draw 750ms ease-in-out 400ms forwards,
+    boot-fill 400ms ease 950ms forwards;
 }
 
 /* Hands over to the nav's own logo once the bar is in. */
