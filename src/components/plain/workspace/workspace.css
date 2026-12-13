@@ -692,11 +692,13 @@ html:has(.dp) {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* The glow sits behind the photo (right 56%, so centred at 72%) and is sized
+     in % of the hero, so it scales with the photo and marks where it appears. */
   background:
     radial-gradient(
-      900px 600px at 78% 30%,
+      30% 48% at 72% 36%,
       rgba(var(--ac-rgb), 0.2),
-      rgba(var(--bg-rgb), 0) 70%
+      rgba(var(--bg-rgb), 0)
     ),
     var(--bg);
 }
@@ -2269,6 +2271,17 @@ html:has(.dp) {
   .dp-hero-photo {
     width: 100%;
     opacity: 0.38;
+  }
+
+  /* The photo spans the full width here, so the glow centres with it. */
+  .dp-hero {
+    background:
+      radial-gradient(
+        50% 48% at 50% 36%,
+        rgba(var(--ac-rgb), 0.2),
+        rgba(var(--bg-rgb), 0)
+      ),
+      var(--bg);
   }
 }
 

@@ -1,6 +1,6 @@
 import { useActiveSection } from '../../../hooks/useActiveSection'
 import { useIntro } from '../../../hooks/useIntro'
-import { reached } from '../../../lib/intro'
+import { heroStage } from '../../../lib/intro'
 import { ByteLauncher } from './ByteLauncher'
 import { WorkspaceAbout } from './WorkspaceAbout'
 import { WorkspaceAwards } from './WorkspaceAwards'
@@ -17,16 +17,13 @@ import './workspace.css'
 
 export function DesktopPlainView() {
   const active = useActiveSection(desktopSectionIds)
-  const { phase } = useIntro()
-  const intro =
-    phase === 'reveal'
-      ? ' dp-intro-reveal'
-      : reached(phase, 'reveal')
-        ? ''
-        : ' dp-intro-wait'
+  const stage = heroStage(useIntro().phase, 'reveal')
 
   return (
-    <div className={`plain-page dp${intro}`} id="plain-home">
+    <div
+      className={`plain-page dp${stage ? ` dp-intro-${stage}` : ''}`}
+      id="plain-home"
+    >
       <DesktopNavBar active={active} />
       <DesktopHero />
       <main id="plain-main" tabIndex={-1}>

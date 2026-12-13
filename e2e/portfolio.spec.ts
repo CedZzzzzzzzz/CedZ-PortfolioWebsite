@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // The first-visit intro covers the page for 5s; these tests are about the page itself.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
-    window.localStorage.setItem('cedz-intro-seen', 'true'),
+    window.sessionStorage.setItem('cedz-intro-seen', 'true'),
   )
 })
 

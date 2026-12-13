@@ -8,7 +8,7 @@ import './intro.css'
 
 /** First-visit overlay: boot lines and a drawn logo that glides into the nav. */
 export function BootIntro() {
-  const { phase, skip, navLogoRef } = useIntro()
+  const { phase, navLogoRef } = useIntro()
   const { theme } = useWorkspaceState()
   const logoRef = useRef<SVGSVGElement>(null)
   const gliding = reached(phase, 'glide')
@@ -58,9 +58,6 @@ export function BootIntro() {
           <span className="boot-accent">❯</span> open portfolio
         </p>
       </div>
-      <button type="button" className="boot-skip" onClick={skip}>
-        skip intro ›
-      </button>
     </div>
   )
 }

@@ -26,9 +26,9 @@ export function reached(phase: IntroPhase, target: IntroPhase) {
 }
 
 export interface IntroConditions {
+  /** Already played in this tab: a refresh or an in-site return skips it. */
   seen: boolean
   reducedMotion: boolean
-  desktop: boolean
   plainView: boolean
   /** A #section link means the visitor came for that section, not the intro. */
   deepLink: boolean
@@ -38,10 +38,18 @@ export function shouldPlayIntro(conditions: IntroConditions) {
   return (
     !conditions.seen &&
     !conditions.reducedMotion &&
-    conditions.desktop &&
     conditions.plainView &&
     !conditions.deepLink
   )
+}
+
+/**
+ * Where a hero is in the intro: hidden before `start`, animating in from
+ * `start` until the intro ends, then left alone.
+ */
+export function heroStage(phase: IntroPhase, start: IntroPhase) {
+  if (phase === 'done') return null
+  return reached(phase, start) ? 'reveal' : 'wait'
 }
 
 type Box = Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>

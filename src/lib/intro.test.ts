@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   glideTransform,
+  heroStage,
   introTimeline,
   reached,
   shouldPlayIntro,
@@ -10,19 +11,17 @@ import {
 const firstVisit: IntroConditions = {
   seen: false,
   reducedMotion: false,
-  desktop: true,
   plainView: true,
   deepLink: false,
 }
 
 describe('shouldPlayIntro', () => {
-  it('plays on a first desktop visit to the portfolio view', () => {
+  it('plays on the first load of the portfolio view, phones included', () => {
     expect(shouldPlayIntro(firstVisit)).toBe(true)
   })
   it.each([
-    ['a returning visitor', { seen: true }],
+    ['a refresh or return in the same tab', { seen: true }],
     ['reduced motion', { reducedMotion: true }],
-    ['a phone', { desktop: false }],
     ['the terminal view', { plainView: false }],
     ['a #section link', { deepLink: true }],
   ])('skips for %s', (_, change) => {
@@ -41,6 +40,16 @@ describe('reached', () => {
     const times = introTimeline.map(([, at]) => at)
     expect(times).toEqual([...times].sort((a, b) => a - b))
     expect(introTimeline.at(-1)?.[0]).toBe('done')
+  })
+})
+
+describe('heroStage', () => {
+  it('hides the hero before its start, reveals it after, then lets go', () => {
+    expect(heroStage('collapsed', 'expand')).toBe('wait')
+    expect(heroStage('expand', 'expand')).toBe('reveal')
+    expect(heroStage('reveal', 'expand')).toBe('reveal')
+    expect(heroStage('expand', 'reveal')).toBe('wait')
+    expect(heroStage('done', 'expand')).toBeNull()
   })
 })
 

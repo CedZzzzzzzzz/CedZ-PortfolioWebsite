@@ -20,7 +20,7 @@ function matches(query: string) {
 function seenBefore() {
   try {
     return readStoredJson(
-      window.localStorage,
+      window.sessionStorage,
       introStorageKey,
       false,
       isBoolean,
@@ -33,13 +33,17 @@ function seenBefore() {
 
 function rememberSeen() {
   try {
-    writeStoredJson(window.localStorage, introStorageKey, true)
+    writeStoredJson(window.sessionStorage, introStorageKey, true)
   } catch {
-    // Storage blocked: the intro can play again next visit.
+    // Storage blocked: a refresh can replay the intro.
   }
 }
 
-/** Runs the first-visit boot intro and shares its phase with the nav and hero. */
+/**
+ * Runs the boot intro on the first load of the portfolio view in a tab and
+ * shares its phase with the nav and hero. Session storage keeps a refresh from
+ * replaying it, while a new tab or window plays it again.
+ */
 export function IntroProvider({ children }: { children: ReactNode }) {
   const { plainView } = useWorkspaceState()
   // Decided once, on load: switching views later never starts the intro.
@@ -47,7 +51,6 @@ export function IntroProvider({ children }: { children: ReactNode }) {
     shouldPlayIntro({
       seen: seenBefore(),
       reducedMotion: matches('(prefers-reduced-motion: reduce)'),
-      desktop: matches('(min-width: 769px)'),
       plainView,
       deepLink: window.location.hash.length > 1,
     }),
@@ -59,30 +62,13 @@ export function IntroProvider({ children }: { children: ReactNode }) {
     if (!plays) return
     // Saved at the start, so a reload mid-intro does not replay it.
     rememberSeen()
+    // Runs to the end: no key, tap or scroll cuts it short.
     const timers = introTimeline.map(([next, at]) =>
-      window.setTimeout(
-        () => setPhase((current) => (current === 'done' ? current : next)),
-        at,
-      ),
+      window.setTimeout(() => setPhase(next), at),
     )
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [plays])
 
-  const playing = phase !== 'done'
-  useEffect(() => {
-    if (!playing) return
-    const skip = () => setPhase('done')
-    window.addEventListener('keydown', skip)
-    window.addEventListener('pointerdown', skip)
-    return () => {
-      window.removeEventListener('keydown', skip)
-      window.removeEventListener('pointerdown', skip)
-    }
-  }, [playing])
-
-  const value = useMemo(
-    () => ({ phase, skip: () => setPhase('done'), navLogoRef }),
-    [phase],
-  )
+  const value = useMemo(() => ({ phase, navLogoRef }), [phase])
   return <IntroContext.Provider value={value}>{children}</IntroContext.Provider>
 }

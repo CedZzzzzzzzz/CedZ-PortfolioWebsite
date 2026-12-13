@@ -50,6 +50,7 @@ beforeEach(() => {
   Element.prototype.animate = animate as unknown as Element['animate']
   animate.mockClear()
   localStorage.clear()
+  sessionStorage.clear()
   localStorage.setItem('cedz-plain', 'true')
   container = document.createElement('div')
   document.body.append(container)
@@ -65,7 +66,7 @@ afterEach(async () => {
 it('plays once: boots, glides the logo to the nav, then hands over', async () => {
   await mount()
   expect(overlay()?.className).toContain('is-boot')
-  expect(localStorage.getItem(introStorageKey)).toBe('true')
+  expect(sessionStorage.getItem(introStorageKey)).toBe('true')
   await advance(3600)
   expect(overlay()?.className).toContain('is-glide')
   expect(animate).toHaveBeenCalledTimes(1)
@@ -76,31 +77,24 @@ it('plays once: boots, glides the logo to the nav, then hands over', async () =>
   expect(phase()).toBe('done')
 })
 
-it('ends at once on any key, and from the skip button', async () => {
+it('cannot be skipped: no button, and keys or taps do not end it', async () => {
   await mount()
+  expect(container.querySelector('button')).toBeNull()
   await act(async () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }))
+    window.dispatchEvent(new Event('pointerdown'))
   })
-  expect(overlay()).toBeNull()
-  expect(phase()).toBe('done')
-
-  await act(async () => root.unmount())
-  localStorage.removeItem(introStorageKey)
-  root = createRoot(container)
-  await mount()
-  await act(async () =>
-    container.querySelector<HTMLButtonElement>('.boot-skip')!.click(),
-  )
-  expect(phase()).toBe('done')
+  expect(overlay()?.className).toContain('is-boot')
+  expect(phase()).toBe('boot')
 })
 
-it('stays off for returning visitors and reduced motion', async () => {
-  localStorage.setItem(introStorageKey, 'true')
+it('stays off after it played in this tab, and for reduced motion', async () => {
+  sessionStorage.setItem(introStorageKey, 'true')
   await mount()
   expect(overlay()).toBeNull()
 
   await act(async () => root.unmount())
-  localStorage.removeItem(introStorageKey)
+  sessionStorage.removeItem(introStorageKey)
   reducedMotion = true
   root = createRoot(container)
   await mount()

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { profile } from '../../../content/profile'
 import { socials } from '../../../content/socials'
+import { useIntro } from '../../../hooks/useIntro'
+import { reached } from '../../../lib/intro'
 import { useWorkspaceState } from '../../../state/useWorkspaceState'
 import { socialIcons } from '../socialIcons'
 import { MobileQuickBar } from './MobileQuickBar'
@@ -13,6 +15,7 @@ const nameSecondLine = nameWords.slice(2).join(' ')
 
 export function MobileHero() {
   const { profileImage } = useWorkspaceState()
+  const { phase, navLogoRef } = useIntro()
   // The section nav and the quick actions share the bar, so one closes the other.
   const [menu, setMenu] = useState<'sections' | 'actions' | null>(null)
 
@@ -38,7 +41,10 @@ export function MobileHero() {
         </picture>
       </div>
 
-      <header className="m-hero-bar">
+      {/* Hidden until the intro logo lands on its logo. */}
+      <header
+        className={`m-hero-bar${reached(phase, 'collapsed') ? '' : ' m-bar-await'}`}
+      >
         <button
           type="button"
           className="m-logo"
@@ -47,7 +53,13 @@ export function MobileHero() {
           aria-controls="m-sections"
           onClick={() => setMenu(menu === 'sections' ? null : 'sections')}
         >
-          <img src="/Logo/Logo.png" alt="" width="64" height="64" />
+          <img
+            ref={navLogoRef}
+            src="/Logo/Logo.png"
+            alt=""
+            width="64"
+            height="64"
+          />
         </button>
         <MobileSectionNav id="m-sections" open={menu === 'sections'} />
         <MobileQuickBar
