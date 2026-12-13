@@ -45,23 +45,357 @@
   pointer-events: none;
 }
 
+/* Navigation (design D): a black island at the top shows the current section
+   and scroll progress; tapping it grows layered panels out of the pill into a
+   full-screen menu whose section names rise in one after another. */
 .m-hero-bar {
+  --island-top: calc(8px + env(safe-area-inset-top));
+  --island-w: 208px;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1001;
+  height: 0;
+  transition: opacity 250ms ease;
+}
+
+.m-island {
+  position: absolute;
+  top: var(--island-top);
+  left: 50%;
+  z-index: 2;
+  width: var(--island-w);
+  height: 44px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: calc(8px + env(safe-area-inset-top)) 10px 16px 12px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--bg) 85%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 55%, transparent) 60%,
-    transparent 100%
+  gap: 10px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 22px;
+  color: #fff;
+  background: #000;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.22),
+    0 14px 40px rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The pill is black on every theme, so its ring sits outside it, on the page. */
+.m-hero-bar .m-island:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* Logo.png has wide transparent padding: oversize and clip to the mark. */
+.m-island-logo {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m-island-logo img {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.m-island-label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+}
+
+.m-island-label span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font:
+    600 14px/20px 'DM Sans',
+    sans-serif;
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--spring);
+}
+
+.m-island-label span:last-child,
+.m-island.open .m-island-label span:first-child {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.m-island.open .m-island-label span:last-child {
+  opacity: 1;
+  transform: none;
+}
+
+.m-island-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.m-island-icon svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-linecap: round;
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--spring);
+}
+
+.m-island-ring {
+  stroke-width: 2.4;
+}
+
+.m-island-ring circle:first-child {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.m-island-ring circle:last-child {
+  stroke: #fff;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-dashoffset 0.2s linear;
+}
+
+.m-island-close {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.m-island-close,
+.m-island.open .m-island-ring {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.m-island.open .m-island-close {
+  opacity: 1;
+  transform: none;
+}
+
+/* Closed, the menu stays hidden (and out of the tab order) once its layers
+   have folded back into the island. */
+.m-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.85s;
+}
+
+.m-menu.open {
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+
+/* Every layer starts clipped to the island's box and grows to the screen. */
+.m-menu-layer {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    var(--island-top) calc(50% - var(--island-w) / 2)
+      calc(100% - var(--island-top) - 44px) calc(50% - var(--island-w) / 2)
+      round 22px
   );
-  transition: opacity 250ms ease;
+  transition: clip-path 0.7s var(--spring);
+}
+
+.m-menu.open .m-menu-layer {
+  clip-path: inset(0 round 0);
+}
+
+/* Opening, the back layers lead; closing, the panel folds first. */
+.m-menu-layer:nth-child(1) {
+  background: var(--card);
+  transition-delay: 0.12s;
+}
+
+.m-menu-layer:nth-child(2) {
+  background: var(--ac);
+  transition-delay: 0.06s;
+}
+
+.m-menu.open .m-menu-layer:nth-child(1) {
+  transition-delay: 0s;
+}
+
+.m-menu.open .m-menu-layer:nth-child(2) {
+  transition-delay: 0.07s;
+}
+
+.m-menu.open .m-menu-panel {
+  transition-delay: 0.14s;
+}
+
+.m-menu-panel {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--island-top) + 84px) 24px
+    calc(26px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+
+.m-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--mut);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.m-menu-item.active,
+.m-menu-item:hover {
+  color: var(--fg);
+}
+
+.m-menu-text {
+  display: block;
+  font:
+    800 clamp(24px, 8vw, 34px) / 1.15 Syne,
+    sans-serif;
+  letter-spacing: -1.5px;
+  transform: translateY(110%);
+  transition: transform 0.7s var(--spring);
+}
+
+.m-menu.open .m-menu-text {
+  transform: none;
+  transition-delay: calc(0.3s + var(--i) * 0.04s);
+}
+
+.m-menu-item sup {
+  margin-top: 8px;
+  line-height: 1;
+  vertical-align: baseline;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ac);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.m-menu.open .m-menu-item sup {
+  opacity: 1;
+  transition-delay: calc(0.5s + var(--i) * 0.04s);
+}
+
+.m-menu-item.active::after {
+  content: '';
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--ac);
+}
+
+.m-menu-foot {
+  margin-top: auto;
+  padding-top: 24px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--spring);
+}
+
+.m-menu.open .m-menu-foot {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.68s;
+}
+
+.m-menu-foot p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.m-menu-socials {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+.m-menu-socials a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.m-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.m-menu-pill {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+  font:
+    600 15px 'DM Sans',
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.m-menu-pill.primary {
+  color: var(--bg);
+  background: var(--ac);
+}
+
+/* Reduced motion: the menu and island switch state at once. !important beats
+   the per-state delays above without repeating each selector. */
+@media (prefers-reduced-motion: reduce) {
+  .m-hero-bar :is(.m-island, .m-menu) *,
+  .m-hero-bar .m-menu {
+    transition: none !important;
+  }
 }
 
 /* First-visit intro (src/lib/intro.ts): the bar appears as the intro logo lands
@@ -106,175 +440,6 @@
     opacity: 0;
     transform: translateY(18px);
   }
-}
-
-.m-logo {
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  cursor: pointer;
-  transition:
-    background-color 0.3s,
-    box-shadow 0.3s;
-}
-
-/* Open: accent ring and a spin, like the desktop logo. */
-.m-logo[aria-expanded='true'] {
-  background: rgba(var(--ac-rgb), 0.14);
-  box-shadow: 0 0 0 2px var(--ac);
-}
-
-.m-logo img {
-  transition: transform 0.64s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Logo.png is a white mark: invert it to dark on the light theme. */
-:root[data-theme='light'] .m-logo img {
-  filter: invert(1);
-}
-
-.m-logo[aria-expanded='true'] img {
-  transform: rotate(-360deg);
-}
-
-/* Logo.png has wide transparent padding: oversize and clip to the mark. */
-.m-logo img {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.7));
-}
-
-.m-quickbar-slot {
-  position: relative;
-  width: 48px;
-  height: 48px;
-}
-
-.m-quickbar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 48px;
-  height: 48px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 24px;
-  background: transparent;
-  transition:
-    width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.3s,
-    border-color 0.3s;
-}
-
-.m-quickbar.open {
-  width: 270px;
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-}
-
-.m-quickbar-items {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 2px;
-  padding-left: 6px;
-  opacity: 0;
-  transform: translateX(24px);
-  transition:
-    opacity 0.25s,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.m-quickbar.open .m-quickbar-items {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.15s, 0s;
-}
-
-.m-quick {
-  width: 52px;
-  height: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-  color: var(--fg);
-  background: transparent;
-  font-size: 0.95rem;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.m-quick span {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--fg) 70%, transparent);
-}
-
-.m-quickbar-toggle {
-  position: relative;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 23px;
-  color: var(--fg);
-  background: transparent;
-  cursor: pointer;
-}
-
-.m-quickbar-toggle span {
-  position: absolute;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.m-quickbar-toggle span:first-child {
-  left: 12px;
-  top: 17px;
-  width: 22px;
-}
-
-.m-quickbar-toggle span:last-child {
-  left: 19px;
-  top: 27px;
-  width: 15px;
-}
-
-.m-quickbar.open .m-quickbar-toggle span:first-child {
-  transform: translateY(5px) rotate(45deg);
-}
-
-.m-quickbar.open .m-quickbar-toggle span:last-child {
-  left: 12px;
-  width: 22px;
-  transform: translateY(-5px) rotate(-45deg);
 }
 
 .m-hero-body {
@@ -342,138 +507,9 @@
   text-decoration: none;
 }
 
-.m-section-nav {
-  /* Icon width that fits all --n icons between the logo and the menu button:
-     144px covers the logo, this pill's padding, and the menu button; the rest is gaps. */
-  --btn: min(36px, calc((100vw - 144px - (var(--n) - 1) * 2px) / var(--n)));
-  position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  left: 62px;
-  height: 44px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 3px;
-  border: 1px solid rgba(var(--ac-rgb), 0.22);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.55),
-    0 0 24px rgba(var(--ac-rgb), 0.12);
-  animation: m-nav-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.m-section-nav[hidden] {
-  display: none;
-}
-
-@keyframes m-nav-in {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.m-section-indicator {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: var(--btn);
-  height: 36px;
-  border-radius: 18px;
-  background: var(--ac);
-  box-shadow: 0 0 14px rgba(var(--ac-rgb), 0.45);
-  transform: translateX(calc(var(--i, 0) * (var(--btn) + 2px)));
-  transition: transform 0.55s cubic-bezier(0.32, 0.72, 0, 1);
-  will-change: transform;
-}
-
-/* Two classes so the global 44px touch-target rule doesn't stretch the pill. */
-.m-section-nav .m-section-btn {
-  position: relative;
-  width: var(--btn);
-  height: 36px;
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 18px;
-  color: color-mix(in srgb, var(--fg) 60%, transparent);
-  background: transparent;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: color 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.m-section-btn.active {
-  color: var(--bg);
-}
-
-.m-hero :is(a, button):focus-visible,
-.m-section-nav button:focus-visible {
+.m-hero :is(a, button):focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: -2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .m-quickbar,
-  .m-quickbar-items,
-  .m-quickbar-toggle span,
-  .m-section-indicator,
-  .m-section-btn,
-  .m-logo,
-  .m-logo img {
-    transition: none;
-  }
-
-  .m-section-nav {
-    animation: none;
-  }
-}
-
-.m-toast-region {
-  position: fixed;
-  top: calc(66px + env(safe-area-inset-top));
-  left: 0;
-  right: 0;
-  z-index: 1002;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.m-toast {
-  padding: 9px 16px;
-  border-radius: 999px;
-  color: var(--bg);
-  background: var(--fg);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  font:
-    600 13px 'DM Sans',
-    sans-serif;
-  animation: m-toast-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-@keyframes m-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.96);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .m-toast {
-    animation: none;
-  }
 }
 
 /* Projects: swipe carousel */

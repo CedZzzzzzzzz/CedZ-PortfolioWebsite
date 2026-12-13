@@ -1,33 +1,51 @@
 // @vitest-environment jsdom
-import { act, useState } from 'react'
+import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { WorkspaceProvider } from '../../../state/WorkspaceProvider'
 import { useWorkspaceState } from '../../../state/useWorkspaceState'
-import { MobileQuickBar } from './MobileQuickBar'
-import { MobileSectionNav } from './MobileSectionNav'
+import { MobileHero } from './MobileHero'
 
 let container: HTMLDivElement
 let root: Root
 let observed: IntersectionObserverCallback | null
 
-function QuickBarHarness() {
-  const [open, setOpen] = useState(false)
-  return <MobileQuickBar open={open} onOpenChange={setOpen} />
-}
-
 function ThemeProbe() {
   return <output>{useWorkspaceState().theme}</output>
 }
 
-async function mount(ui: React.ReactNode) {
+async function mount() {
   await act(async () =>
-    root.render(<WorkspaceProvider>{ui}</WorkspaceProvider>),
+    root.render(
+      <WorkspaceProvider>
+        <MobileHero />
+        <ThemeProbe />
+      </WorkspaceProvider>,
+    ),
   )
 }
 
-function byLabel(label: string) {
-  return container.querySelector<HTMLElement>(`[aria-label="${label}"]`)!
+const island = () => container.querySelector<HTMLButtonElement>('.m-island')!
+const menu = () => container.querySelector<HTMLElement>('.m-menu')!
+const item = (label: string) =>
+  [...container.querySelectorAll<HTMLButtonElement>('.m-menu-item')].find(
+    (button) => button.querySelector('.m-menu-text')!.textContent === label,
+  )!
+
+async function intersect(id: string) {
+  const target = document.createElement('section')
+  target.id = id
+  await act(async () =>
+    observed!(
+      [
+        {
+          isIntersecting: true,
+          target,
+        } as unknown as IntersectionObserverEntry,
+      ],
+      {} as IntersectionObserver,
+    ),
+  )
 }
 
 beforeEach(() => {
@@ -55,91 +73,64 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-it('expands the quick bar, keeps hidden actions out of tab order, and cycles the theme', async () => {
-  await mount(
-    <>
-      <QuickBarHarness />
-      <ThemeProbe />
-    </>,
-  )
-  const toggle = byLabel('Open quick actions')
-  const contact = [...container.querySelectorAll('button')].find(
-    (button) => button.textContent === 'Contact',
-  )!
-  expect(toggle.getAttribute('aria-expanded')).toBe('false')
-  expect(contact.tabIndex).toBe(-1)
+it('opens the menu from the island, locks the page, and closes on Escape back to the island', async () => {
+  await mount()
+  expect(island().getAttribute('aria-expanded')).toBe('false')
+  expect(menu().classList.contains('open')).toBe(false)
 
-  await act(async () => toggle.click())
-  expect(byLabel('Close quick actions').getAttribute('aria-expanded')).toBe(
-    'true',
-  )
-  expect(contact.tabIndex).toBe(0)
-
-  const before = container.querySelector('output')!.textContent
-  const themeButton = container.querySelector<HTMLButtonElement>(
-    '[aria-label^="Theme "]',
-  )!
-  await act(async () => themeButton.click())
-  expect(container.querySelector('output')!.textContent).not.toBe(before)
+  await act(async () => island().click())
+  expect(island().getAttribute('aria-expanded')).toBe('true')
+  expect(island().getAttribute('aria-label')).toBe('Close menu')
+  expect(menu().classList.contains('open')).toBe(true)
+  expect(document.activeElement).toBe(item('Home'))
+  expect(document.body.style.overflow).toBe('hidden')
 
   await act(async () =>
-    container
-      .querySelector('nav')!
-      .dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      ),
-  )
-  expect(byLabel('Open quick actions').getAttribute('aria-expanded')).toBe(
-    'false',
-  )
-})
-
-it('slides the section indicator to the section in view', async () => {
-  await mount(<MobileSectionNav id="m-sections" open />)
-  expect(byLabel('Home').getAttribute('aria-current')).toBe('location')
-
-  const target = document.createElement('section')
-  target.id = 'plain-projects'
-  await act(async () =>
-    observed!(
-      [
-        {
-          isIntersecting: true,
-          target,
-        } as unknown as IntersectionObserverEntry,
-      ],
-      {} as IntersectionObserver,
+    item('Home').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     ),
   )
-  expect(byLabel('Projects').getAttribute('aria-current')).toBe('location')
-  expect(byLabel('Home').hasAttribute('aria-current')).toBe(false)
-  expect(
-    container
-      .querySelector<HTMLElement>('.m-section-indicator')!
-      .style.getPropertyValue('--i'),
-  ).toBe('3')
+  expect(island().getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(island())
+  expect(document.body.style.overflow).toBe('')
 })
 
-it('holds the indicator on a tapped section until the scroll ends', async () => {
-  await mount(<MobileSectionNav id="m-sections" open />)
-  await act(async () => byLabel('Skills').click())
-  expect(byLabel('Skills').getAttribute('aria-current')).toBe('location')
+it('cycles the theme from the menu', async () => {
+  await mount()
+  await act(async () => island().click())
+  const before = container.querySelector('output')!.textContent
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>('[aria-label^="Theme "]')!
+      .click(),
+  )
+  expect(container.querySelector('output')!.textContent).not.toBe(before)
+})
 
-  const passing = document.createElement('section')
-  passing.id = 'plain-about'
-  const pass = () =>
-    observed!(
-      [
-        {
-          isIntersecting: true,
-          target: passing,
-        } as unknown as IntersectionObserverEntry,
-      ],
-      {} as IntersectionObserver,
-    )
-  await act(async () => pass())
-  expect(byLabel('Skills').getAttribute('aria-current')).toBe('location')
+it('names the section in view on the island and marks it in the menu', async () => {
+  await mount()
+  expect(island().getAttribute('aria-label')).toBe('Menu, current section Home')
+
+  await intersect('plain-projects')
+  expect(island().getAttribute('aria-label')).toBe(
+    'Menu, current section Projects',
+  )
+  expect(item('Projects').getAttribute('aria-current')).toBe('location')
+  expect(item('Home').hasAttribute('aria-current')).toBe(false)
+})
+
+it('closes on a picked section and holds it until the scroll ends', async () => {
+  await mount()
+  await act(async () => island().click())
+  await act(async () => item('Skills').click())
+  expect(island().getAttribute('aria-expanded')).toBe('false')
+  expect(island().getAttribute('aria-label')).toBe(
+    'Menu, current section Skills',
+  )
+
+  await intersect('plain-about')
+  expect(item('Skills').getAttribute('aria-current')).toBe('location')
 
   await act(async () => window.dispatchEvent(new Event('scrollend')))
-  expect(byLabel('About').getAttribute('aria-current')).toBe('location')
+  expect(item('About').getAttribute('aria-current')).toBe('location')
 })
