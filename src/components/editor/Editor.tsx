@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useActiveFile } from '../../state/useActiveFile'
 import { projects } from '../../content/projects'
 import { TabBar } from './TabBar'
@@ -12,9 +13,14 @@ import { ContactView } from './views/ContactView'
 import { CertificationsView } from './views/CertificationsView'
 import { CertificationView } from './views/CertificationView'
 import { certifications } from '../../content/certifications'
+import { projectModels } from '../../content/models'
+import { ModelsView } from './views/ModelsView'
 import './editor.css'
 import { m } from 'framer-motion'
 import { useMotionEnabled } from '../motion/useMotionEnabled'
+
+/** WebGL viewer and model geometry load only when a .3d tab opens. */
+const ModelView = lazy(() => import('./views/ModelView'))
 
 export function Editor() {
   const file = useActiveFile()
@@ -23,6 +29,10 @@ export function Editor() {
   const certification = certifications.find(
     (item) => `certification-${item.id}` === file?.id,
   )
+  const model = projectModels.find(
+    (item) => `model-${item.projectId}` === file?.id,
+  )
+  const modelProject = projects.find((item) => item.id === model?.projectId)
   const view = file ? (
     <>
       {file.kind === 'about' && <AboutView />}
@@ -34,6 +44,12 @@ export function Editor() {
       {file.kind === 'certification' && certification && (
         <CertificationView certification={certification} />
       )}
+      {file.kind === 'models' && <ModelsView />}
+      {file.kind === 'model' && model && modelProject && (
+        <Suspense fallback={<p className="view-muted">loading model…</p>}>
+          <ModelView project={modelProject} model={model} />
+        </Suspense>
+      )}
       {file.kind === 'resume' && <ResumeView />}
       {file.kind === 'contact' && <ContactView />}
     </>
@@ -42,7 +58,10 @@ export function Editor() {
   )
   const panelProps = file
     ? {
-        className: 'editor-view',
+        className:
+          file.kind === 'model'
+            ? 'editor-view editor-view-model'
+            : 'editor-view',
         role: 'tabpanel' as const,
         id: 'view-' + file.id,
         'aria-labelledby': 'tab-' + file.id,

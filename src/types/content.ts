@@ -29,6 +29,14 @@ export interface Experience {
   o: string
   w: string
   d: string
+  /** Branch name in the experience git log, e.g. 'intern/etiqa'. */
+  branch: string
+  /** First month, 'YYYY-MM'. */
+  start: string
+  /** Last month, 'YYYY-MM'; absent while the role is ongoing. */
+  end?: string
+  /** What the role delivered, oldest first, written as commit messages. */
+  commits: string[]
 }
 
 export interface SkillGroup {

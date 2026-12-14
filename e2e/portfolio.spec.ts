@@ -1,6 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+// The first-visit intro covers the page for 5s; these tests are about the page itself.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    window.sessionStorage.setItem('cedz-intro-seen', 'true'),
+  )
+})
+
 test('initial HTML includes SEO metadata, a social image, and a text fallback', async ({
   request,
 }) => {
@@ -36,11 +43,11 @@ test('landing renders and a terminal command opens a file', async ({
 }) => {
   await page.goto('/terminal')
   await expect(page.getByText('booting cedz.portfolio ...')).toBeVisible()
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open about')
   await command.press('Enter')
   await expect(page.getByRole('tab', { name: /about\.md/i })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /who_am_i/i })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About me' })).toBeVisible()
   await expect(
     page.getByText(
       /fourth-year Bachelor of Science Computer Engineering student/i,
@@ -58,7 +65,7 @@ test('opening resume displays the actual PDF in the editor', async ({
   page,
 }) => {
   await page.goto('/terminal')
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open resume')
   await command.press('Enter')
   const preview = page.getByTitle('Marcus Cedric S. Pedrosa resume PDF')
@@ -90,7 +97,7 @@ test('certifications open PDFs and verification links inside the workspace', asy
 
 test('project preview stays contained and responsive', async ({ page }) => {
   await page.goto('/terminal')
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open ecobench')
   await command.press('Enter')
   const preview = page.locator('.project-hero')
@@ -135,12 +142,13 @@ test('launcher opens a page and restores focus to its opener', async ({
   const search = page.getByRole('combobox', { name: 'Search launcher' })
   await search.fill('about')
   await search.press('Enter')
-  await expect(page.getByRole('heading', { name: /who_am_i/i })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About me' })).toBeVisible()
   await expect(launcherButton).toBeFocused()
 })
 
 test('theme switching and plain view toggle work', async ({ page }) => {
   await page.goto('/terminal')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('radio', { name: 'Night Blue' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue')
   await page
@@ -207,7 +215,7 @@ test('theme switching and plain view toggle work', async ({ page }) => {
   const interactiveToggle = page.getByRole('button', { name: 'Terminal view' })
   await expect(interactiveToggle).toBeVisible()
   await interactiveToggle.hover()
-  await expect(interactiveToggle.getByText('Terminal view')).toBeVisible()
+  await expect(interactiveToggle.getByText('Terminal')).toBeVisible()
   await interactiveToggle.click()
   await expect(page.locator('.plain-page')).toHaveCount(0)
   await expect(page.getByRole('banner')).toBeVisible()
@@ -235,11 +243,11 @@ test('mobile layout stacks panes and opens a page without horizontal overflow', 
   )
   expect(paneOrder).toEqual(['editor', 'terminal', 'explorer', 'profile'])
 
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open about')
   await command.press('Enter')
   await expect(page.getByRole('tab', { name: /about\.md/i })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /who_am_i/i })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About me' })).toBeVisible()
 
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
@@ -271,6 +279,7 @@ test('Byte opens and answers from keywords when the AI is unreachable', async ({
 }) => {
   await page.route('**/api/chat', (route) => route.abort())
   await page.goto('/terminal')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('button', { name: 'ask Byte' }).click()
   const input = page.getByRole('textbox', { name: 'Ask Byte' })
   await expect(input).toBeFocused()
@@ -289,6 +298,7 @@ test('axe finds no serious or critical violations on each theme and plain view',
   page,
 }) => {
   await page.goto('/terminal')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   for (const [name, theme] of [
     ['dark', 'dark'],
     ['Night Blue', 'blue'],
@@ -336,7 +346,7 @@ test('workspace remains readable when modern CSS declarations are ignored', asyn
   await page.goto('/terminal')
   await expect(page.getByText('booting cedz.portfolio ...')).toBeVisible()
   await expect(
-    page.getByRole('textbox', { name: 'Terminal command' }),
+    page.getByRole('combobox', { name: 'Terminal command' }),
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'EXPLORER' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'PROFILE' })).toBeVisible()
@@ -353,7 +363,7 @@ test('a hash deep link opens that file and follows the active tab', async ({
 }) => {
   await page.goto('/terminal#ecobench')
   await expect(page.getByRole('tab', { name: /ecobench\.md/ })).toBeVisible()
-  const command = page.getByRole('textbox', { name: 'Terminal command' })
+  const command = page.getByRole('combobox', { name: 'Terminal command' })
   await command.fill('open about')
   await command.press('Enter')
   await expect(page).toHaveURL(/\/terminal#about$/)

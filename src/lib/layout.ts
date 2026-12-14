@@ -7,13 +7,13 @@ export interface PaneSizes {
 }
 export type ResizeAxis = keyof PaneSizes
 export const defaultPaneSizes: PaneSizes = {
-  left: 210,
-  right: 250,
+  left: 230,
+  right: 520,
   rowRatio: 0.5,
 }
 export const paneLimits = {
   left: { min: 140, max: 420 },
-  right: { min: 190, max: 420 },
+  right: { min: 360, max: 760 },
   rowRatio: { min: 0.2, max: 0.8 },
 }
 

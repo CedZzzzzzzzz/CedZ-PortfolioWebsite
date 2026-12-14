@@ -4,10 +4,12 @@ import { demoUploadsEnabled } from '../../../config'
 import { ProjectHero } from '../../ui/ProjectHero'
 import { ProjectImageUpload } from '../../ui/ProjectImageUpload'
 import { Icon } from '../../ui/Icon'
+import { projectModels } from '../../../content/models'
 
 export function ProjectView({ project }: { project: Project }) {
   const { openFile, openSkill } = useNavigation()
   const links = project.links.filter(([, url]) => url.trim())
+  const hasModel = projectModels.some((m) => m.projectId === project.id)
 
   return (
     <article className="content-view project-view">
@@ -72,6 +74,15 @@ export function ProjectView({ project }: { project: Project }) {
                 <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             ))}
+            {hasModel && (
+              <button
+                type="button"
+                className="view-button"
+                onClick={() => openFile(`model-${project.id}`)}
+              >
+                ◈ view in 3D
+              </button>
+            )}
           </div>
         </div>
       </div>

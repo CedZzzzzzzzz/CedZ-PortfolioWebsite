@@ -115,7 +115,7 @@
   --bg: #f5f6f8;
   --bg-rgb: 245, 246, 248;
   --fg: #1f2937;
-  --mut: #5b6472;
+  --mut: #475263;
   --soft: #374151;
   --eye: #374151;
   --ac: #111827;
@@ -239,6 +239,93 @@ html:has(.dp) {
   animation-delay: 90ms;
 }
 
+/* First-visit intro (src/lib/intro.ts): the bar waits hidden, types its
+   path while collapsed, then opens slower than a logo click, item by item. */
+.dp-bar-await {
+  opacity: 0;
+}
+
+.dp-bar-typing .dp-path {
+  animation: dp-type 900ms steps(19) 300ms both;
+}
+
+.dp-bar.dp-bar-intro {
+  transition-duration: 1200ms;
+}
+
+.dp-bar-intro .dp-logo img {
+  transition-duration: 1300ms;
+}
+
+.dp-bar-intro .dp-nav {
+  animation-duration: 800ms;
+}
+
+.dp-bar-intro .dp-nav-a {
+  animation: dp-pop 800ms var(--ease-out) calc(250ms + var(--i) * 90ms) both;
+}
+
+.dp-bar-intro .dp-bar-end {
+  animation-duration: 800ms;
+  animation-delay: 1000ms;
+}
+
+.dp-intro-wait
+  :is(
+    .dp-hero-photo,
+    .dp-eyebrow,
+    .dp-hero-name,
+    .dp-hero-role,
+    .dp-hero-socials,
+    .dp-byte
+  ) {
+  opacity: 0;
+}
+
+.dp-intro-reveal .dp-hero-photo {
+  animation: dp-intro-photo 1000ms var(--ease-out) both;
+}
+
+.dp-intro-reveal
+  :is(.dp-eyebrow, .dp-hero-name, .dp-hero-role, .dp-hero-socials) {
+  animation: dp-intro-rise 700ms var(--ease-out) both;
+}
+
+.dp-intro-reveal .dp-hero-name {
+  animation-delay: 100ms;
+}
+
+.dp-intro-reveal .dp-hero-role {
+  animation-delay: 200ms;
+}
+
+.dp-intro-reveal .dp-hero-socials {
+  animation-delay: 300ms;
+}
+
+@keyframes dp-type {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: calc(19ch + 16px);
+  }
+}
+
+@keyframes dp-intro-photo {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes dp-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
 /* ---------- Top bar ---------- */
 .dp-bar-slot {
   position: sticky;
@@ -270,7 +357,9 @@ html:has(.dp) {
   box-shadow:
     0 14px 36px rgba(0, 0, 0, 0.4),
     0 0 24px rgba(var(--ac-rgb), 0.1);
-  transition: max-width 520ms var(--ease-out);
+  transition:
+    max-width 520ms var(--ease-out),
+    opacity 250ms ease;
 }
 
 .dp-bar.collapsed {
@@ -308,6 +397,11 @@ html:has(.dp) {
   width: 54px;
   height: 54px;
   transition: transform 640ms var(--ease-pop);
+}
+
+/* Logo.png is a white mark: invert it to dark on the light theme. */
+:root[data-theme='light'] .dp-logo img {
+  filter: invert(1);
 }
 
 .dp-logo:hover {
@@ -397,8 +491,7 @@ html:has(.dp) {
     opacity 200ms ease;
 }
 
-.dp-nav-a:is(:hover, :focus-visible, [aria-current='location']) .dp-lbl,
-.dp-term:is(:hover, :focus-visible) .dp-lbl {
+.dp-nav-a:is(:hover, :focus-visible, [aria-current='location']) .dp-lbl {
   max-width: 120px;
   margin-left: 9px;
   opacity: 1;
@@ -563,27 +656,27 @@ html:has(.dp) {
 
 .dp-term {
   flex: none;
-  min-width: 40px;
   height: 40px;
-  padding: 0 8px;
+  padding: 0 14px 0 12px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(135deg, var(--ac), var(--ac2)) border-box;
+  gap: 8px;
+  border: 1px solid rgba(var(--hi-rgb), 0.14);
+  border-radius: 999px;
+  background: transparent;
   color: var(--fg);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
 
 .dp-term:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 22px rgba(var(--ac-rgb), 0.35);
+  border-color: rgba(var(--ac-rgb), 0.55);
+  background-color: rgba(var(--ac-rgb), 0.08);
 }
 
 .dp-term-glyph {
@@ -599,11 +692,13 @@ html:has(.dp) {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* The glow sits behind the photo (right 56%, so centred at 72%) and is sized
+     in % of the hero, so it scales with the photo and marks where it appears. */
   background:
     radial-gradient(
-      900px 600px at 78% 30%,
+      30% 48% at 72% 36%,
       rgba(var(--ac-rgb), 0.2),
-      rgba(var(--bg-rgb), 0) 70%
+      rgba(var(--bg-rgb), 0)
     ),
     var(--bg);
 }
@@ -2176,6 +2271,17 @@ html:has(.dp) {
   .dp-hero-photo {
     width: 100%;
     opacity: 0.38;
+  }
+
+  /* The photo spans the full width here, so the glow centres with it. */
+  .dp-hero {
+    background:
+      radial-gradient(
+        50% 48% at 50% 36%,
+        rgba(var(--ac-rgb), 0.2),
+        rgba(var(--bg-rgb), 0)
+      ),
+      var(--bg);
   }
 }
 

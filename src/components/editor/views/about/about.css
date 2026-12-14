@@ -1,0 +1,293 @@
+/* about.md: the 3D mark on the left, a typed terminal session on the right. */
+/* The view is the width container; the layout inside it responds. */
+.about-view {
+  container-type: inline-size;
+  height: 100%;
+}
+.about-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 40%) minmax(0, 1fr);
+  height: 100%;
+}
+
+.about-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--bd);
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 48%,
+    color-mix(in srgb, var(--fg) 5%, var(--bg)),
+    transparent 75%
+  );
+}
+.about-stage-dots,
+.about-stage-floor {
+  position: absolute;
+  pointer-events: none;
+}
+.about-stage-dots {
+  inset: 0;
+  background-image: radial-gradient(var(--bd) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(
+    ellipse 60% 55% at 50% 48%,
+    #000 30%,
+    transparent 75%
+  );
+}
+.about-stage-floor {
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 46%;
+  perspective: 420px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 35%,
+    #000 70%,
+    transparent
+  );
+}
+.about-stage-floor > div {
+  position: absolute;
+  inset: -60% 0 0;
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(var(--bd) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bd) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* The logo: one mask, filled from the theme, stacked into a solid. */
+.logo-scene {
+  position: relative;
+  width: min(80%, 320px);
+  aspect-ratio: 320 / 260;
+  perspective: 1100px;
+  touch-action: none;
+  cursor: grab;
+}
+.logo-scene.is-dragging {
+  cursor: grabbing;
+}
+.logo-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 90%;
+  height: 12%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--fg) 14%, transparent),
+    transparent
+  );
+}
+.logo-pop,
+.logo-spin {
+  position: absolute;
+  inset: 0 0 12%;
+  transform-style: preserve-3d;
+}
+.logo-spin.is-idle {
+  animation: logo-sway 8s ease-in-out infinite;
+}
+.logo-spin.is-held {
+  transition: transform 0.12s ease-out;
+}
+.logo-spin.is-settling {
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.logo-layer {
+  position: absolute;
+  inset: 0;
+  mask: url('/Logo/logo-mark.webp') center / contain no-repeat;
+}
+.logo-layer.is-face {
+  background: linear-gradient(
+    160deg,
+    var(--fg),
+    color-mix(in srgb, var(--fg) 72%, var(--bg))
+  );
+}
+.logo-layer.is-back {
+  background: color-mix(in srgb, var(--fg) 60%, var(--bg));
+}
+.logo-layer.is-edge {
+  background: color-mix(in srgb, var(--fg) 22%, var(--bg));
+}
+.logo-pop.is-pop-a {
+  animation: logo-pop-a 0.85s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.logo-pop.is-pop-b {
+  animation: logo-pop-b 0.85s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes logo-sway {
+  0%,
+  100% {
+    transform: rotateY(0) rotateX(6deg);
+  }
+  25% {
+    transform: rotateY(28deg) rotateX(3deg);
+  }
+  75% {
+    transform: rotateY(-28deg) rotateX(9deg);
+  }
+}
+/* Two identical keyframes, so switching between them replays the pop. */
+@keyframes logo-pop-a {
+  22% {
+    transform: scale(1.18);
+  }
+  45% {
+    transform: scale(0.94);
+  }
+  68% {
+    transform: scale(1.04);
+  }
+}
+@keyframes logo-pop-b {
+  22% {
+    transform: scale(1.18);
+  }
+  45% {
+    transform: scale(0.94);
+  }
+  68% {
+    transform: scale(1.04);
+  }
+}
+
+/* The typed session. */
+.about-transcript {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-width: 0;
+  padding: 28px clamp(20px, 4vw, 48px);
+}
+.about-session {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.about-session p {
+  margin: 0;
+  max-width: 72ch;
+}
+.about-session-command:not(:first-child) {
+  margin-top: 14px;
+}
+.about-session-prompt {
+  color: var(--ok);
+}
+.about-session-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--fg);
+}
+.about-session-caret.is-blinking {
+  animation: about-blink 1s steps(1) infinite;
+}
+@keyframes about-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.about-session-heading {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.about-session-text.is-strong {
+  font-weight: 700;
+}
+.about-session-text.is-muted {
+  color: var(--mut);
+}
+.about-session-pair {
+  display: grid;
+  grid-template-columns: 9ch minmax(0, 1fr);
+  gap: 16px;
+}
+.about-session-pair > span:first-child {
+  color: var(--ok);
+}
+.about-session-link {
+  padding-left: calc(9ch + 16px);
+}
+.about-session-link a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+.about-session-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.about-session-open button {
+  min-height: 32px;
+  padding: 3px 11px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  color: var(--fg);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.about-session-open button:hover {
+  border-color: var(--bd-strong);
+}
+.about-session-open button:focus-visible,
+.about-session-link a:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* Narrow pane or phone: the logo above the session. */
+@container (max-width: 720px) {
+  .about-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .about-stage {
+    height: 240px;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+  .logo-scene {
+    width: min(60%, 240px);
+  }
+  .about-session-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .about-session-link {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-spin.is-idle {
+    animation: none;
+    transform: rotateY(24deg) rotateX(6deg);
+  }
+  .logo-pop,
+  .about-session-caret.is-blinking {
+    animation: none;
+  }
+}

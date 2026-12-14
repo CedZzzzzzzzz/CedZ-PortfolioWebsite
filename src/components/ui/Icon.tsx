@@ -11,6 +11,7 @@ export type IconName =
   | 'theme'
   | 'external'
   | 'return'
+  | 'user'
 
 interface IconProps {
   name: IconName
@@ -97,6 +98,13 @@ export function Icon({ name, size = 16, 'aria-label': label }: IconProps) {
     return (
       <svg {...common}>
         <path d="M9 2.5h4.5V7M13.25 2.75 7 9M12.5 8.5v4.75h-10v-10h5" />
+      </svg>
+    )
+  if (name === 'user')
+    return (
+      <svg {...common}>
+        <circle cx="8" cy="5.25" r="2.75" />
+        <path d="M2.75 14.25a5.25 5.25 0 0 1 10.5 0" />
       </svg>
     )
   if (name === 'return')

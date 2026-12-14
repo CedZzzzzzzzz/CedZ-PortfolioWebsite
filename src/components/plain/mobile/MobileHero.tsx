@@ -1,10 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type FocusEvent } from 'react'
 import { profile } from '../../../content/profile'
 import { socials } from '../../../content/socials'
+import { useIntro } from '../../../hooks/useIntro'
+import { useNavigation } from '../../../hooks/useNavigation'
+import { useScrollProgress } from '../../../hooks/useScrollProgress'
+import { useTrackedSection } from '../../../hooks/useTrackedSection'
+import { reached } from '../../../lib/intro'
 import { useWorkspaceState } from '../../../state/useWorkspaceState'
 import { socialIcons } from '../socialIcons'
-import { MobileQuickBar } from './MobileQuickBar'
-import { MobileSectionNav } from './MobileSectionNav'
+import { MobileIsland } from './MobileIsland'
+import { MobileMenu } from './MobileMenu'
+import { mobileSectionIds, mobileSections } from './mobileSections'
 import './mobile.css'
 
 const nameWords = profile.name.split(' ')
@@ -13,8 +19,42 @@ const nameSecondLine = nameWords.slice(2).join(' ')
 
 export function MobileHero() {
   const { profileImage } = useWorkspaceState()
-  // The section nav and the quick actions share the bar, so one closes the other.
-  const [menu, setMenu] = useState<'sections' | 'actions' | null>(null)
+  const { phase } = useIntro()
+  const nav = useNavigation()
+  const progress = useScrollProgress()
+  const [active, setTarget] = useTrackedSection(mobileSectionIds)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const islandRef = useRef<HTMLButtonElement>(null)
+  const label =
+    mobileSections.find((section) => section.id === active)?.label ??
+    mobileSections[0].label
+
+  // The menu covers the page, so the page underneath must not scroll.
+  useEffect(() => {
+    if (!menuOpen) return
+    const { overflow } = document.body.style
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = overflow
+    }
+  }, [menuOpen])
+
+  function closeMenu() {
+    setMenuOpen(false)
+    islandRef.current?.focus({ preventScroll: true })
+  }
+
+  function pick(sectionId: string) {
+    setTarget(sectionId)
+    setMenuOpen(false)
+    nav.openFile(sectionId)
+  }
+
+  function closeOnFocusOut(event: FocusEvent<HTMLElement>) {
+    const next = event.relatedTarget
+    if (menuOpen && next instanceof Node && !event.currentTarget.contains(next))
+      setMenuOpen(false)
+  }
 
   return (
     <section className="m-hero" id="plain-top" tabIndex={-1}>
@@ -38,21 +78,22 @@ export function MobileHero() {
         </picture>
       </div>
 
-      <header className="m-hero-bar">
-        <button
-          type="button"
-          className="m-logo"
-          aria-label={menu === 'sections' ? 'Hide sections' : 'Show sections'}
-          aria-expanded={menu === 'sections'}
-          aria-controls="m-sections"
-          onClick={() => setMenu(menu === 'sections' ? null : 'sections')}
-        >
-          <img src="/Logo/Logo.png" alt="" width="64" height="64" />
-        </button>
-        <MobileSectionNav id="m-sections" open={menu === 'sections'} />
-        <MobileQuickBar
-          open={menu === 'actions'}
-          onOpenChange={(open) => setMenu(open ? 'actions' : null)}
+      {/* Hidden until the intro logo lands on the island's logo. */}
+      <header
+        className={`m-hero-bar${reached(phase, 'collapsed') ? '' : ' m-bar-await'}`}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && menuOpen) closeMenu()
+        }}
+        onBlur={closeOnFocusOut}
+      >
+        <MobileMenu id="m-menu" open={menuOpen} active={active} onPick={pick} />
+        <MobileIsland
+          ref={islandRef}
+          open={menuOpen}
+          label={label}
+          progress={progress}
+          menuId="m-menu"
+          onToggle={() => setMenuOpen(!menuOpen)}
         />
       </header>
 

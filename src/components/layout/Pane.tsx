@@ -6,6 +6,7 @@ interface PaneProps {
   id: string
   title: string
   active: boolean
+  hidden?: boolean
   onActivate: () => void
   children: ReactNode
   entranceIndex: number
@@ -15,6 +16,7 @@ export function Pane({
   id,
   title,
   active,
+  hidden = false,
   onActivate,
   children,
   entranceIndex,
@@ -22,7 +24,7 @@ export function Pane({
   const animate = useMotionEnabled()
   const paneProps = {
     id,
-    className: `pane pane-${id}${active ? ' pane-active' : ''}`,
+    className: `pane pane-${id}${active ? ' pane-active' : ''}${hidden ? ' pane-side-hidden' : ''}`,
     'aria-labelledby': `${id}-title`,
     tabIndex: -1 as const,
     onPointerEnter: onActivate,

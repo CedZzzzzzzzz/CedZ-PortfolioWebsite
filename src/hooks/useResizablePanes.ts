@@ -55,14 +55,18 @@ export function useResizablePanes() {
   function moveResize(event: PointerEvent<HTMLDivElement>) {
     const start = drag.current
     if (!start || start.pointerId !== event.pointerId) return
+    // Pointer moves are in screen pixels; pane sizes are in the zoomed workspace's pixels.
+    const zoom =
+      (gridRef.current as (HTMLDivElement & { currentCSSZoom?: number }) | null)
+        ?.currentCSSZoom || 1
     resize(
       start.axis,
       sizeFromPointer(
         start.axis,
         start.value,
-        start.pointer,
-        start.axis === 'rowRatio' ? event.clientY : event.clientX,
-        gridRef.current?.getBoundingClientRect().height ?? 0,
+        start.pointer / zoom,
+        (start.axis === 'rowRatio' ? event.clientY : event.clientX) / zoom,
+        (gridRef.current?.getBoundingClientRect().height ?? 0) / zoom,
       ),
     )
   }

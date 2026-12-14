@@ -5,7 +5,10 @@ import { banner, createLanding } from '../../lib/terminal/landing'
 import { commandContent } from '../../lib/terminal/commandContent'
 import { themes } from '../../theme/themes'
 import type { Line } from '../../types/command'
-import type { CommandRegistry } from '../../lib/commands/registry'
+import {
+  commandRegistry,
+  type CommandRegistry,
+} from '../../lib/commands/registry'
 import { useTerminal } from '../../hooks/useTerminal'
 import { useTerminalFocus } from '../../hooks/useTerminalFocus'
 import { useTerminalScroll } from '../../hooks/useTerminalScroll'
@@ -116,14 +119,8 @@ export function Terminal({ registry }: { registry?: CommandRegistry }) {
         run={run}
         playAction={playAction}
         playKey={playKey}
+        commands={(registry ?? commandRegistry).commands}
       />
-      <div className="terminal-chips" aria-label="Quick commands">
-        {['help', 'ls', 'projects', 'keys'].map((command) => (
-          <button key={command} onClick={() => run(command)}>
-            {command}
-          </button>
-        ))}
-      </div>
     </div>
   )
 }

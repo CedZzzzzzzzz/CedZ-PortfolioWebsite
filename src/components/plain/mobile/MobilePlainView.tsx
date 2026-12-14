@@ -1,3 +1,5 @@
+import { useIntro } from '../../../hooks/useIntro'
+import { heroStage } from '../../../lib/intro'
 import { orderedProjects } from '../orderedProjects'
 import { useDeployedStyles } from '../useDeployedStyles'
 import { WorkspaceAbout } from '../workspace/WorkspaceAbout'
@@ -13,11 +15,16 @@ import { MobileSkills } from './MobileSkills'
 
 export function MobilePlainView() {
   useDeployedStyles()
+  // No nav bar to unfold on a phone, so the hero rises in at the expand step.
+  const stage = heroStage(useIntro().phase, 'expand')
 
   // The hero, projects carousel, and skills keep the mobile design; the other
   // sections share the workspace design with desktop, inside `.dp` for its tokens.
   return (
-    <div className="plain-page is-mobile" id="plain-home">
+    <div
+      className={`plain-page is-mobile${stage ? ` m-intro-${stage}` : ''}`}
+      id="plain-home"
+    >
       <MobileHero />
 
       <main id="plain-main" tabIndex={-1}>

@@ -11,6 +11,7 @@ export function Explorer() {
   >({
     projects: true,
     certifications: false,
+    models: false,
   })
   const { activeFileId } = useWorkspaceState()
   const { openFile } = useNavigation()
@@ -25,7 +26,9 @@ export function Explorer() {
           .filter((file) => !file.parentId)
           .map((file) => {
             const isFolder =
-              file.kind === 'projects' || file.kind === 'certifications'
+              file.kind === 'projects' ||
+              file.kind === 'certifications' ||
+              file.kind === 'models'
             const isExpanded = expandedFolders[file.id] ?? false
             const children = files.filter((child) => child.parentId === file.id)
             const childrenId =
