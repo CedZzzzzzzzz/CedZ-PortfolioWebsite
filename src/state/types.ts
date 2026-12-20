@@ -1,4 +1,4 @@
-import type { ThemeName } from '../types/navigation'
+import type { Accent, ThemeName } from '../types/navigation'
 
 export interface WorkspaceState {
   tabs: string[]
@@ -7,6 +7,8 @@ export interface WorkspaceState {
   projectImages: Record<string, string>
   profileImage: string | null
   theme: ThemeName
+  accent: Accent
+  followSystem: boolean
   plainView: boolean
   byteOpen: boolean
   resumeUrl: string | null
@@ -22,6 +24,9 @@ export type WorkspaceAction =
   | { type: 'set-profile-image'; dataUrl: string }
   | { type: 'remove-profile-image' }
   | { type: 'set-theme'; theme: string }
+  | { type: 'set-accent'; accent: string }
+  | { type: 'set-follow-system'; enabled: boolean; prefersLight: boolean }
+  | { type: 'apply-system-scheme'; prefersLight: boolean }
   | { type: 'set-plain-view'; enabled: boolean }
   | { type: 'set-byte-open'; open: boolean }
   | { type: 'set-resume-url'; url: string | null }

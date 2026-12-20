@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
+import { useFollowSystemScheme } from '../hooks/useFollowSystemScheme'
 import type { JsonStorage } from '../lib/storage'
 import { WorkspaceDispatchContext, WorkspaceStateContext } from './context'
 import { loadInitialState, saveChangedState } from './persistence'
@@ -40,6 +41,7 @@ export function WorkspaceProvider({
 
   useEffect(() => {
     document.documentElement.dataset.theme = state.theme
+    document.documentElement.dataset.accent = state.accent
     document.documentElement.style.colorScheme =
       state.theme === 'light' ? 'light' : 'dark'
     const color = getComputedStyle(document.documentElement)
@@ -49,7 +51,9 @@ export function WorkspaceProvider({
       'meta[name="theme-color"]',
     )
     if (meta && color) meta.content = color
-  }, [state.theme])
+  }, [state.theme, state.accent])
+
+  useFollowSystemScheme(state.followSystem, dispatch)
 
   useEffect(() => {
     return () => {

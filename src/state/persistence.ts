@@ -4,12 +4,15 @@ import {
   writeStoredJson,
   type JsonStorage,
 } from '../lib/storage'
+import { accentOf, accents } from '../theme/appearance'
 import { themes } from '../theme/themes'
-import type { ThemeName } from '../types/navigation'
+import type { Accent, ThemeName } from '../types/navigation'
 import { createInitialState } from './initialState'
 import type { WorkspaceState } from './types'
 
 const themeKey = 'cedz-theme'
+const accentKey = 'cedz-accent'
+const followSystemKey = 'cedz-theme-system'
 const plainKey = 'cedz-plain'
 const imagesKey = 'cedz-imgs'
 const projectIds = new Set(projects.map(({ id }) => id))
@@ -22,6 +25,10 @@ interface StoredImages {
 
 function isTheme(value: unknown): value is ThemeName {
   return typeof value === 'string' && themes.some((theme) => theme === value)
+}
+
+function isAccent(value: unknown): value is Accent {
+  return typeof value === 'string' && accents.some((accent) => accent === value)
 }
 
 function isBoolean(value: unknown): value is boolean {
@@ -56,6 +63,16 @@ export function loadInitialState(
   }
 
   state.theme = readStoredJson(storage, themeKey, state.theme, isTheme)
+  // A dark theme names its accent; only Light needs the stored one.
+  state.accent =
+    accentOf(state.theme) ??
+    readStoredJson(storage, accentKey, state.accent, isAccent)
+  state.followSystem = readStoredJson(
+    storage,
+    followSystemKey,
+    state.followSystem,
+    isBoolean,
+  )
   state.plainView = readStoredJson(
     storage,
     plainKey,
@@ -87,6 +104,10 @@ export function saveChangedState(
   if (!storage) return
   if (previous.theme !== next.theme)
     writeStoredJson(storage, themeKey, next.theme)
+  if (previous.accent !== next.accent)
+    writeStoredJson(storage, accentKey, next.accent)
+  if (previous.followSystem !== next.followSystem)
+    writeStoredJson(storage, followSystemKey, next.followSystem)
   if (previous.plainView !== next.plainView) {
     writeStoredJson(storage, plainKey, next.plainView)
   }
