@@ -87,3 +87,30 @@ it.each(themes)('%s CSS tokens meet required contrast', (theme) => {
   expect(ratios.warnCard).toBeGreaterThanOrEqual(4.5)
   console.info(theme, JSON.stringify(ratios))
 })
+
+const lightAccents = ['blue', 'tokyo', 'fire', 'scar'] as const
+it.each(lightAccents)('light %s accent meets required contrast', (accent) => {
+  const block = css.match(
+    new RegExp(
+      `:root\\[data-theme='light'\\]\\[data-accent='${accent}'\\]\\s*\\{([^}]+)\\}`,
+    ),
+  )?.[1]
+  expect(block).toBeDefined()
+  const ac = block!.match(/--ac:\s*(#[\da-f]+);/i)![1]
+  const ac2 = block!.match(/--ac2:\s*(#[\da-f]+);/i)![1]
+  const fg = block!.match(/--fg:\s*(#[\da-f]+);/i)![1]
+  const mut = block!.match(/--mut:\s*(#[\da-f]+);/i)![1]
+  const card = '#ffffff'
+  const bg = '#f5f6f8'
+  for (const text of [fg, mut]) {
+    expect(contrastRatio(text, card)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(text, bg)).toBeGreaterThanOrEqual(4.5)
+  }
+  // The accent doubles as link text and as the fill behind white labels.
+  expect(contrastRatio(ac, card)).toBeGreaterThanOrEqual(4.5)
+  expect(contrastRatio(ac, bg)).toBeGreaterThanOrEqual(4.5)
+  expect(contrastRatio(ac, mixedColor(ac, card, 0.12))).toBeGreaterThanOrEqual(
+    4.5,
+  )
+  expect(contrastRatio(ac2, card)).toBeGreaterThanOrEqual(3)
+})

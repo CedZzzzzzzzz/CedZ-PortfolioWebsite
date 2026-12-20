@@ -61,6 +61,43 @@
   --warn: #92400e;
 }
 
+/* A chosen accent retints Light's accent and text, as each dark theme tints its own text. */
+:root[data-theme='light'][data-accent='blue'] {
+  --fg: #0f2a5c;
+  --mut: #3d5a8a;
+  --ac: #0a63c9;
+  --ac-rgb: 10, 99, 201;
+  --ac2: #1f6fd6;
+  --ac2-rgb: 31, 111, 214;
+}
+
+:root[data-theme='light'][data-accent='tokyo'] {
+  --fg: #3a0f1c;
+  --mut: #7a3f50;
+  --ac: #c8102e;
+  --ac-rgb: 200, 16, 46;
+  --ac2: #d0405a;
+  --ac2-rgb: 208, 64, 90;
+}
+
+:root[data-theme='light'][data-accent='fire'] {
+  --fg: #3d1f05;
+  --mut: #7a4a1f;
+  --ac: #a84300;
+  --ac-rgb: 168, 67, 0;
+  --ac2: #b85c00;
+  --ac2-rgb: 184, 92, 0;
+}
+
+:root[data-theme='light'][data-accent='scar'] {
+  --fg: #3a0a12;
+  --mut: #7a3a44;
+  --ac: #b8002a;
+  --ac-rgb: 184, 0, 42;
+  --ac2: #8f0020;
+  --ac2-rgb: 143, 0, 32;
+}
+
 :root[data-theme='blue'] {
   --bg: #070d1f;
   --fg: #d4e4ff;

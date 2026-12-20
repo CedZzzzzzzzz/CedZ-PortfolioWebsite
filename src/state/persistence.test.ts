@@ -45,6 +45,42 @@ describe('workspace persistence', () => {
     expect(state).toEqual(createInitialState())
   })
 
+  it('restores the accent for Light, but takes a dark theme accent from the theme', () => {
+    expect(
+      loadInitialState(
+        memoryStorage({
+          'cedz-theme': '"light"',
+          'cedz-accent': '"fire"',
+          'cedz-theme-system': 'true',
+        }),
+      ),
+    ).toMatchObject({ theme: 'light', accent: 'fire', followSystem: true })
+    expect(
+      loadInitialState(
+        memoryStorage({ 'cedz-theme': '"scar"', 'cedz-accent': '"blue"' }),
+      ),
+    ).toMatchObject({ theme: 'scar', accent: 'scar' })
+    expect(
+      loadInitialState(
+        memoryStorage({ 'cedz-theme': '"light"', 'cedz-accent': '"neon"' }),
+      ).accent,
+    ).toBe('graphite')
+  })
+
+  it('saves a changed accent and follow-system choice', () => {
+    const values: Record<string, string> = {}
+    const previous = createInitialState()
+    saveChangedState(memoryStorage(values), previous, {
+      ...previous,
+      accent: 'tokyo',
+      followSystem: true,
+    })
+    expect(values).toEqual({
+      'cedz-accent': '"tokyo"',
+      'cedz-theme-system': 'true',
+    })
+  })
+
   it('drops unknown project IDs and non-image data', () => {
     const state = loadInitialState(
       memoryStorage({

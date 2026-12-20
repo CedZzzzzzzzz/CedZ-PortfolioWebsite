@@ -1,6 +1,7 @@
 import { files } from '../content/files'
 import { projects } from '../content/projects'
 import { skills } from '../content/skills'
+import { accentOf, accents, themeFor } from '../theme/appearance'
 import { themes } from '../theme/themes'
 import type { WorkspaceAction, WorkspaceState } from './types'
 
@@ -83,8 +84,41 @@ export function workspaceReducer(
 
     case 'set-theme': {
       const theme = themes.find((name) => name === action.theme)
-      if (!theme || state.theme === theme) return state
-      return { ...state, theme }
+      if (!theme) return state
+      const accent = accentOf(theme) ?? state.accent
+      if (
+        state.theme === theme &&
+        state.accent === accent &&
+        !state.followSystem
+      )
+        return state
+      return { ...state, theme, accent, followSystem: false }
+    }
+
+    case 'set-accent': {
+      const accent = accents.find((name) => name === action.accent)
+      if (!accent || state.accent === accent) return state
+      return {
+        ...state,
+        accent,
+        theme: themeFor(state.theme === 'light', accent),
+      }
+    }
+
+    case 'set-follow-system': {
+      if (!action.enabled)
+        return state.followSystem ? { ...state, followSystem: false } : state
+      return {
+        ...state,
+        followSystem: true,
+        theme: themeFor(action.prefersLight, state.accent),
+      }
+    }
+
+    case 'apply-system-scheme': {
+      if (!state.followSystem) return state
+      const theme = themeFor(action.prefersLight, state.accent)
+      return state.theme === theme ? state : { ...state, theme }
     }
 
     case 'set-plain-view':

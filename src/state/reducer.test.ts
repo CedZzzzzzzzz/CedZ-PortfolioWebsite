@@ -95,6 +95,68 @@ describe('workspaceReducer', () => {
     ).toBe('fire')
   })
 
+  it('keeps the accent in step with dark themes and keeps it for Light', () => {
+    const scar = workspaceReducer(createInitialState(), {
+      type: 'set-theme',
+      theme: 'scar',
+    })
+    expect(scar).toMatchObject({ theme: 'scar', accent: 'scar' })
+    const light = workspaceReducer(scar, { type: 'set-theme', theme: 'light' })
+    expect(light).toMatchObject({ theme: 'light', accent: 'scar' })
+  })
+
+  it('switches accent within the current appearance', () => {
+    const dark = createInitialState()
+    expect(
+      workspaceReducer(dark, { type: 'set-accent', accent: 'fire' }),
+    ).toMatchObject({ theme: 'fire', accent: 'fire' })
+    const light = workspaceReducer(dark, { type: 'set-theme', theme: 'light' })
+    expect(
+      workspaceReducer(light, { type: 'set-accent', accent: 'blue' }),
+    ).toMatchObject({ theme: 'light', accent: 'blue' })
+    expect(workspaceReducer(dark, { type: 'set-accent', accent: 'neon' })).toBe(
+      dark,
+    )
+  })
+
+  it('follows the system scheme until a theme is picked', () => {
+    const blue = workspaceReducer(createInitialState(), {
+      type: 'set-theme',
+      theme: 'blue',
+    })
+    expect(
+      workspaceReducer(blue, {
+        type: 'apply-system-scheme',
+        prefersLight: true,
+      }),
+    ).toBe(blue)
+    const following = workspaceReducer(blue, {
+      type: 'set-follow-system',
+      enabled: true,
+      prefersLight: true,
+    })
+    expect(following).toMatchObject({
+      theme: 'light',
+      accent: 'blue',
+      followSystem: true,
+    })
+    const night = workspaceReducer(following, {
+      type: 'apply-system-scheme',
+      prefersLight: false,
+    })
+    expect(night.theme).toBe('blue')
+    expect(
+      workspaceReducer(night, { type: 'set-theme', theme: 'light' }),
+    ).toMatchObject({ theme: 'light', followSystem: false })
+    expect(
+      workspaceReducer(night, {
+        type: 'set-follow-system',
+        enabled: false,
+        prefersLight: false,
+      }),
+    ).toMatchObject({ theme: 'blue', followSystem: false })
+  })
+
   it('sets and removes project and profile images', () => {
     const empty = createInitialState()
     expect(

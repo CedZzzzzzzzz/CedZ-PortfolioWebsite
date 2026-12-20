@@ -8,6 +8,8 @@ export function createInitialState(): WorkspaceState {
     projectImages: {},
     profileImage: null,
     theme: 'dark',
+    accent: 'graphite',
+    followSystem: false,
     plainView: false,
     byteOpen: false,
     resumeUrl: null,
